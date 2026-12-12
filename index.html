@@ -88,7 +88,7 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 .it{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:999px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px;white-space:nowrap}
 .it:hover{border-color:var(--caramel)}
 .it em{font-style:normal;font-size:11.5px;padding:3px 8px;border-radius:999px;background:#00000026;margin-inline-end:-6px}.it em.gr:hover{background:#00000045}
-.it.g1{background:var(--caramel);border-color:var(--caramel);color:var(--oncar)}
+.it.on{background:var(--panel);border-color:var(--caramel);color:var(--ink);padding-inline-end:5px;font-weight:600}.gps{display:inline-flex;gap:3px;margin-inline-start:4px}.gp{font-style:normal;font-weight:500;font-size:11.5px;padding:4px 8px;border-radius:999px;border:1.5px dashed var(--line);color:var(--mute);background:transparent}.gp:hover{border-style:solid}.gp.y{border-style:solid;color:var(--panel)}.gp.g1.y{background:var(--caramel);border-color:var(--caramel);color:var(--oncar)}.gp.g2.y{background:var(--r);border-color:var(--r)}.gp.g3.y{background:var(--s);border-color:var(--s)}
 .it.g2{background:var(--r);border-color:var(--r);color:var(--panel)}
 .it.g3{background:var(--s);border-color:var(--s);color:var(--panel)}
 .side{display:grid;gap:12px}
@@ -183,7 +183,7 @@ html{scroll-padding-top:20px}@media(min-width:601px){html{scroll-padding-top:150
 
 <section class="pantry" id="pantry"><div class="wrap">
 <h2>มีวัตถุดิบอะไรบ้าง? ดูว่าทำเมนูไหนได้</h2>
-<p class="sub">แตะวัตถุดิบที่มีในกระเป๋าเพื่อเลือก แตะอีกครั้งเพื่อเอาออก ถ้าเป็นของเกรดหายากหรือทอง ให้แตะป้ายเกรดในปุ่มเพื่อเปลี่ยน</p>
+<p class="sub">แตะวัตถุดิบที่มีในกระเป๋าเพื่อเลือก แตะอีกครั้งเพื่อเอาออก แล้วแตะ ธรรมดา / ม่วง / ทอง ในปุ่มเพื่อบอกว่ามีเกรดไหนบ้าง (เลือกได้หลายเกรด) เมนูที่ต้องใช้ของม่วงจะนับแค่ของม่วง ของทองใช้แทนไม่ได้</p>
 <div class="pgrid">
 <div class="pbox" id="pbox"></div>
 <div class="side">
@@ -257,7 +257,7 @@ const G=[
 ];
 const IT=[
  ['ผลไม้','ผลไม้',[['แอปเปิล','Apple','ผลไม้แดง'],['พลัม','Plum','ผลไม้แดง'],['สตรอว์เบอร์รี','Strawberry','ผลไม้แดง'],['แก้วมังกร','Dragon fruit','ผลไม้แดง'],['มะม่วง','Mango','ผลไม้เหลือง'],['มะเฟือง','Starfruit','ผลไม้เหลือง'],['สับปะรด','Pineapple','ผลไม้เหลือง'],['เสาวรส','Passion fruit','ผลไม้เหลือง'],['อะโวคาโด','Avocado','ผลไม้เขียว'],['เมลอน','Melon','ผลไม้เขียว'],['บลูเบอร์รี','Blueberry','ผลไม้น้ำเงิน'],['ผลกระบองเพชร','Cactus fruit','']]],
- ['ผัก','ผัก',[['มะเขือเทศ','Tomato','ผักแดง'],['พริก','Chili pepper','ผักแดง'],['แครอท','Carrot','ผักเหลือง'],['มันฝรั่ง','Potato','ผักเหลือง'],['ข้าวโพด','Corn','ผักเหลือง'],['ฟักทอง','Pumpkin','ผักเหลือง'],['กะหล่ำปลี','Cabbage','ผักเขียว ผักใบเขียว'],['แตงกวา','Cucumber','ผักเขียว'],['มะเขือยาว','Eggplant',''],['หน่อไม้','Bamboo shoot',''],['กระเทียม','Garlic',''],['หน่อไม้','Bamboo shoot','']]],
+ ['ผัก','ผัก',[['มะเขือเทศ','Tomato','ผักแดง'],['พริก','Chili pepper','ผักแดง'],['แครอท','Carrot','ผักเหลือง'],['มันฝรั่ง','Potato','ผักเหลือง'],['ข้าวโพด','Corn','ผักเหลือง'],['ฟักทอง','Pumpkin','ผักเหลือง'],['กะหล่ำปลี','Cabbage','ผักเขียว ผักใบเขียว'],['แตงกวา','Cucumber','ผักเขียว'],['มะเขือยาว','Eggplant',''],['หน่อไม้','Bamboo shoot',''],['กระเทียม','Garlic','']]],
  ['ธัญพืช','ธัญพืช',[['ข้าว','Rice',''],['ข้าวสาลี','Wheat','']]],
  ['อาหารทะเล','อาหารทะเล',[['กุ้ง','Shrimp',''],['กุ้งมังกร','Lobster','กุ้ง'],['ปู','Crab',''],['หอย','Shellfish/clam/oyster',''],['หอยเม่น','Sea urchin',''],['อาหารทะเลอื่นๆ','Starfish/sea cucumber/other','']]],
  ['ปลา','ปลา',[['ปลาทะเล','Sea fish',''],['ปลาน้ำจืด','Freshwater fish',''],['แซลมอน','Salmon','ปลาทะเล']]],
@@ -269,20 +269,22 @@ const ING=[["มะเขือเทศแคระแกร็น",12,"มะ�
 let chef=0,aiIt=[];try{chef=+localStorage.getItem('pp-chef')||0;aiIt=JSON.parse(localStorage.getItem('pp-ai')||'[]')||[]}catch(e){}
 const lvOK=r=>!chef||!r.lv||r.lv<=chef;
 const ING_PROMPT=Object.entries(ING.reduce((o,i)=>((o[i[2]]=o[i[2]]||[]).push(i[0]),o),{})).map(([c,a])=>`${c}: ${a.join(', ')}`).join('\n');
-let pan={};try{pan=JSON.parse(localStorage.getItem('pp-pantry')||'{}')||{}}catch(e){}
+let pan={};try{pan=JSON.parse(localStorage.getItem('pp-pantry2')||'null');if(!pan){pan={};const o=JSON.parse(localStorage.getItem('pp-pantry')||'{}')||{};for(const k in o)if(o[k]>=1&&o[k]<=3)pan[k]=1<<(o[k]-1)}}catch(e){pan={}}
+const has=(n,g)=>!!(pan[n]&(1<<(g-1)));const gOK=(s,g)=>s.g===1||g===s.g;
+const GN2=['','ธรรมดา','ม่วง','ทอง'];
 const slots=r=>r.ing.split('+').map(x=>{const g=x.endsWith('!!')?3:x.endsWith('!')?2:1;const n=x.replace(/!+$/,'');return {n,g,alts:n.split('/').map(a=>a.replace('สี','')),any:n==='อะไรก็ได้'}});
 R.forEach(r=>r.sl=slots(r));
-const slotOK=s=>Object.entries(pan).some(([n,g])=>g>=s.g&&CATS[n]&&(s.any||s.alts.some(a=>CATS[n].has(a))));
+const slotOK=s=>Object.keys(pan).some(n=>(s.g===1?pan[n]>0:has(n,s.g))&&CATS[n]&&(s.any||s.alts.some(a=>CATS[n].has(a))));
 const miss=r=>lvOK(r)?r.sl.filter(s=>!slotOK(s)).length:9;
 const fitCat=(s,n)=>CATS[n]&&(s.any||s.alts.some(a=>CATS[n].has(a)));
-function panRange(r){let lo=0,hi=0;for(const s of r.sl){const cs=Object.keys(pan).filter(n=>pan[n]>=s.g&&fitCat(s,n));const ps=ING.filter(i=>cs.includes(i[2])&&i[3]>=s.g&&i[3]<=pan[i[2]]);if(!ps.length)return r.w&&r.w[1]?r.w:null;lo+=Math.min(...ps.map(i=>i[1]));hi+=Math.max(...ps.map(i=>i[5]||i[1]))}return [lo,hi]}
-function aiPrice(r){if(!aiIt.length)return null;const left=aiIt.map(i=>i.off?0:Math.max(0,Math.min(999,i.k??1)));let sum=0;const sl=[...r.sl].sort((a,b)=>b.g-a.g);for(const s of sl){let bi=-1;aiIt.forEach((it,i)=>{if(!left[i]||it.g<s.g||!fitCat(s,it.c))return;if(bi<0||it.p>aiIt[bi].p)bi=i});if(bi<0)return null;left[bi]--;sum+=aiIt[bi].p}return sum}
+function panRange(r){let lo=0,hi=0;for(const s of r.sl){const cs=Object.keys(pan).filter(n=>fitCat(s,n));const ps=ING.filter(i=>cs.includes(i[2])&&has(i[2],i[3])&&gOK(s,i[3]));if(!ps.length)return r.w&&r.w[1]?r.w:null;lo+=Math.min(...ps.map(i=>i[1]));hi+=Math.max(...ps.map(i=>i[5]||i[1]))}return [lo,hi]}
+function aiPrice(r){if(!aiIt.length)return null;const left=aiIt.map(i=>i.off?0:Math.max(0,Math.min(999,i.k??1)));let sum=0;const sl=[...r.sl].sort((a,b)=>b.g-a.g);for(const s of sl){let bi=-1;aiIt.forEach((it,i)=>{if(!left[i]||!gOK(s,it.g)||!fitCat(s,it.c))return;if(bi<0||it.p>aiIt[bi].p)bi=i});if(bi<0)return null;left[bi]--;sum+=aiIt[bi].p}return sum}
 const fmtR=a=>a[0]===a[1]?`${a[0]}`:`${a[0]}–${a[1]}`;
 const hasPan=()=>Object.keys(pan).length>0;
 G.push({k:'m',h:'จากวัตถุดิบที่มี',o:[['0','ทำได้เลย']],f:r=>hasPan()?String(Math.min(miss(r),2)):'x'});
 function renderPan(){
-  try{localStorage.setItem('pp-pantry',JSON.stringify(pan))}catch(e){}
-  $('pbox').innerHTML=IT.map(([h,,items])=>`<div class="pg"><h3>${h}</h3><div class="opts">${items.map(([n])=>{const g=pan[n]||0;return `<button type="button" class="it${g?' g'+g:''}" data-n="${n}" aria-pressed="${!!g}">${n}${g?`<em class="gr" title="แตะเพื่อเปลี่ยนเกรด">${GN[g]} ⇄</em>`:''}</button>`}).join('')}</div></div>`).join('');
+  try{localStorage.setItem('pp-pantry2',JSON.stringify(pan))}catch(e){}
+  $('pbox').innerHTML=IT.map(([h,,items])=>`<div class="pg"><h3>${h}</h3><div class="opts">${items.map(([n])=>{const on=!!pan[n];return `<button type="button" class="it${on?' on':''}" data-n="${n}" aria-pressed="${on}">${on?'✓ ':''}${n}${on?`<span class="gps">${[1,2,3].map(g=>`<i class="gp g${g}${has(n,g)?' y':''}" data-g="${g}" title="แตะเพื่อเลือก/เอาออก">${GN2[g]}</i>`).join('')}</span>`:''}</button>`}).join('')}</div></div>`).join('');
   const c0=R.filter(r=>hasPan()&&miss(r)===0).length,c1=R.filter(r=>hasPan()&&miss(r)===1).length;
   $('can0').textContent=c0;const needChef=aiIt.length>0&&!chef;$('chefmsg').hidden=!needChef;$('chefw').classList.toggle('need',needChef);document.querySelectorAll('#chef button,#chef2 button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===chef)));$('showcan').disabled=!c0||needChef;renderPlan();$('showcan').textContent=needChef?'เลือกเลเวลเชฟก่อน':'ดูเมนูที่ทำได้';$('clearp').disabled=!hasPan();
 }
@@ -315,10 +317,10 @@ $('sort').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('q').addEventListener('input',e=>{st.q=e.target.value;render()});
 $('clr').addEventListener('click',()=>{st.q='';render();$('q').focus()});
 $('bars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(!b)return;st={...DEF(),sort:st.sort};render();const el=$('d-'+b.dataset.s);if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});el.animate&&el.animate([{transform:'scale(1.03)'},{transform:'none'}],{duration:500})}});
-$('pbox').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;const n=b.dataset.n;if(e.target.closest('.gr'))pan[n]=pan[n]%3+1;else if(pan[n])delete pan[n];else pan[n]=1;renderPan();render()});
+$('pbox').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;const n=b.dataset.n;const gp=e.target.closest('.gp');if(gp){pan[n]^=1<<(+gp.dataset.g-1);if(!pan[n])delete pan[n]}else if(pan[n])delete pan[n];else pan[n]=1;renderPan();render()});
 ['chef','chef2'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;chef=chef===v?0:v;try{localStorage.setItem('pp-chef',String(chef))}catch(_){}renderPan();render()}));
 
-function pickFor(r,left){const L=[...left],idx=[],names=[];let sum=0;for(const s of [...r.sl].sort((a,b)=>b.g-a.g)){let bi=-1;aiIt.forEach((it,i)=>{if(!L[i]||it.g<s.g||!fitCat(s,it.c))return;if(bi<0||it.p>aiIt[bi].p)bi=i});if(bi<0)return null;L[bi]--;idx.push(bi);names.push(aiIt[bi].n);sum+=aiIt[bi].p}return {sum,idx,names}}
+function pickFor(r,left){const L=[...left],idx=[],names=[];let sum=0;for(const s of [...r.sl].sort((a,b)=>b.g-a.g)){let bi=-1;aiIt.forEach((it,i)=>{if(!L[i]||!gOK(s,it.g)||!fitCat(s,it.c))return;if(bi<0||it.p>aiIt[bi].p)bi=i});if(bi<0)return null;L[bi]--;idx.push(bi);names.push(aiIt[bi].n);sum+=aiIt[bi].p}return {sum,idx,names}}
 function plan(){const left=aiIt.map(i=>i.off?0:Math.max(0,Math.min(999,i.k??1)));const steps=[];for(let n=0;n<60;n++){let best=null;for(const r of R){if(!lvOK(r)||!r.sl.length||r.sl.some(s=>s.any))continue;const pk=pickFor(r,left);if(pk&&(!best||pk.sum>best.sum))best={r,...pk}}if(!best)break;best.idx.forEach(i=>left[i]--);const last=steps[steps.length-1];if(last&&last.r===best.r&&last.sum===best.sum&&last.names.join()===best.names.join())last.n++;else steps.push({...best,n:1})}return steps}
 function renderPlan(){const el=$('aibest');if(!el)return;const has=aiIt.length>0;$('aimf').hidden=!has;$('pick').hidden=has&&!busy;$('chefhint').textContent=chef?`ใช้เลเวล ${chef} คำนวณ`:'ถ้าในรูปเห็นเลเวล ไม่ต้องเลือกก็ได้';$('chefw2').classList.toggle('need',has&&!chef);
   const mini=$('aimini');
@@ -339,7 +341,7 @@ $('aibest').addEventListener('click',e=>{if(e.target.id==='plmore'){const el=$('
 $('aibest').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;$('aim').close();const c=document.getElementById('d-'+b.dataset.s);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});else{st.q=b.closest('li').querySelector('b').textContent.replace(/ × \d+$/,'');render();$('grid').scrollIntoView({behavior:'smooth'})}});
 function saveAI(){try{localStorage.setItem('pp-ai',JSON.stringify(aiIt))}catch(_){}}
 let aiAppend=false,aiOK=false,aiStep='';
-function applyAI(res){aiOK=true;const got=[];if(!aiAppend)aiIt=[];for(const it of (res&&Array.isArray(res.items)?res.items:[])){const n=String(it.name||'').trim(),k=parseInt(it.count)||1;const m=INGM.get(n);if(m){const sv=Math.max(1,Math.min(3,parseInt(it.stars)||1)),p=(sv===3?m[5]:sv===2?m[4]:0)||m[1];const ex=aiIt.find(x=>x.n===n&&(x.s||1)===sv);if(ex)ex.k=Math.max(ex.k||1,k);else aiIt.push({n,p,c:m[2],g:m[3],k,s:sv});pan[m[2]]=Math.max(pan[m[2]]||0,m[3]);got.push(`${n}${m[4]?' '+'★'.repeat(sv):''} (${p})`)}else if(CATS[n]){const g=Math.max(1,Math.min(3,parseInt(it.grade)||1));pan[n]=Math.max(pan[n]||0,g);got.push(n)}}
+function applyAI(res){aiOK=true;const got=[];if(!aiAppend)aiIt=[];for(const it of (res&&Array.isArray(res.items)?res.items:[])){const n=String(it.name||'').trim(),k=parseInt(it.count)||1;const m=INGM.get(n);if(m){const sv=Math.max(1,Math.min(3,parseInt(it.stars)||1)),p=(sv===3?m[5]:sv===2?m[4]:0)||m[1];const ex=aiIt.find(x=>x.n===n&&(x.s||1)===sv);if(ex)ex.k=Math.max(ex.k||1,k);else aiIt.push({n,p,c:m[2],g:m[3],k,s:sv});pan[m[2]]=(pan[m[2]]||0)|(1<<(m[3]-1));got.push(`${n}${m[4]?' '+'★'.repeat(sv):''} (${p})`)}else if(CATS[n]){const g=Math.max(1,Math.min(3,parseInt(it.grade)||1));pan[n]=(pan[n]||0)|(1<<(g-1));got.push(n)}}
   const lv=parseInt(res&&res.chefLevel);if(lv>=1&&lv<=9){chef=lv;try{localStorage.setItem('pp-chef',String(lv))}catch(_){}}
   saveAI();const oth=(res&&Array.isArray(res.other)?res.other:[]).map(String).slice(0,12);renderPan();render();
   return got.length?'':'ไม่เจอวัตถุดิบที่รู้จักในรูปนี้ ลองแคปให้เห็นชื่อหรือไอคอนชัดๆ'}
