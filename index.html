@@ -5,7 +5,7 @@
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
-<script>try{const t=localStorage.getItem('pp-theme');if(t)document.documentElement.dataset.theme=t;document.documentElement.dataset.have=localStorage.getItem('pp-have')||'A'}catch(e){document.documentElement.dataset.have='A'}</script>
+<script>try{const t=localStorage.getItem('pp-theme');if(t)document.documentElement.dataset.theme=t;document.documentElement.dataset.have=(localStorage.getItem('pp-have')||'C')}catch(e){document.documentElement.dataset.have='C'}</script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f6ead6,#211812);--panel:light-dark(#fffaf0,#2e221a);--panel2:light-dark(#efdfc4,#3a2b20);
@@ -188,9 +188,9 @@ header{position:relative}
 :root[data-have=B] .ing.ok{outline:2px solid var(--caramel);outline-offset:-2px;font-weight:600}
 :root[data-have=B] .ing.miss{background:none;outline:none;color:var(--mute);opacity:.55;text-decoration:line-through;text-decoration-thickness:1.5px}
 :root[data-have=C] .ing.ok{background:light-dark(#dbebc6,#2e4523);color:light-dark(#3c6418,#c4e6a0);outline:2px solid light-dark(#77a446,#6f9e42);outline-offset:-2px}
-:root[data-have=C] .ing.miss{background:light-dark(#f7ddd3,#47251d);color:light-dark(#a3391f,#f2a48c);outline:2px dashed light-dark(#d07a5f,#b8644c);outline-offset:-2px}
-:root[data-have=C] .ing.R::after,:root[data-have=C] .ing.S::after{content:'';width:8px;height:8px;border-radius:50%;flex:none;background:var(--d2)}
-:root[data-have=C] .ing.S::after{background:var(--d3)}
+:root[data-have=C] .ing.miss{background:light-dark(#f7ddd3,#47251d);color:light-dark(#a3391f,#f2a48c);outline:none}
+:root[data-have=C] .ing.R::after,:root[data-have=C] .ing.S::after,:root[data-have=A] .ing.miss.R::after,:root[data-have=A] .ing.miss.S::after{content:'';width:8px;height:8px;border-radius:50%;flex:none;background:var(--d2)}
+:root[data-have=C] .ing.S::after,:root[data-have=A] .ing.miss.S::after{background:var(--d3)}
 .havesw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin:0 0 12px}
 .havesw button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer}
 .havesw button.a{background:var(--caramel);color:var(--oncar);border-color:var(--caramel)}
