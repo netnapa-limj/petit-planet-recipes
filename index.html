@@ -233,7 +233,7 @@ const tier=r=>r.ing.includes('!!')?'S':r.ing.includes('!')?'R':'C';
 R.forEach(r=>r.t=tier(r));
 const G=[
  {k:'e',h:'อุปกรณ์',o:[['b',EQ.b],['p',EQ.p],['o',EQ.o]],f:r=>r.e},
- {k:'lv',h:'เลเวลสูตร',o:[...LVS.map(v=>[String(v),String(v)]),['0','ไม่ทราบ']],f:r=>String(r.lv),cls:'lv'},
+ {k:'lv',h:'เลเวลสูตร',o:[...LVS.map(v=>[String(v),String(v)]),['0','สูตรลับ/รวมมิตร']],f:r=>String(r.lv),cls:'lv'},
  {k:'k',h:'ประเภทสูตร',o:KINDS.map(k=>[k,k.replace('เมนู','')]),f:r=>r.k},
  {k:'b',h:'บัพ',o:[...BUFFS.map(b=>[b,b]),['','ไม่มีบัพ']],f:r=>r.b},
  {k:'t',h:'เกรดวัตถุดิบสูงสุด',o:[['C','ธรรมดา'],['R','หายาก'],['S','ทอง']],f:r=>r.t},
@@ -280,7 +280,7 @@ function render(){
   const L=R.filter(r=>matchQ(r)&&pass(r));
   L.sort({price:(a,b)=>(b.p||0)-(a.p||0)||b.en-a.en,energy:(a,b)=>b.en-a.en,lv:(a,b)=>(a.lv||99)-(b.lv||99)||b.en-a.en,name:(a,b)=>a.th.localeCompare(b.th,'th')}[st.sort]);
   $('count').textContent=`แสดง ${L.length} จาก ${R.length} เมนู`;
-  $('grid').innerHTML=L.map(r=>{const k=rank.get(r.s);return `<article class="c${k&&k<=3?' hi':''}" id="d-${r.s}">${k&&k<=3?`<span class="rank">ขายดีอันดับ ${k}</span>`:''}${r.p?`<div class="price"><b>${r.p}</b><small>Dough</small></div>`:'<div class="price no">ยังไม่<br>จดราคา</div>'}<div class="hd"><img src="img/${r.s}.webp" alt="" loading="lazy"><div><h3>${esc(r.th)}</h3><div class="meta">${EQ[r.e]} · ${esc(r.ty)}</div></div></div><div class="st"><span class="pill">${BOLT}พลังงาน +${r.en}</span>${r.lv?`<span class="pill">เลเวล ${r.lv}</span>`:''}${r.b?`<span class="pill buff">${esc(r.b)}</span>`:''}${hasPan()?(m=>m===0?'<span class="pill can">ทำได้เลย</span>':m===1?'<span class="pill need">ขาดอีก 1 อย่าง</span>':'')(miss(r)):''}</div><div class="ings">${hasPan()?r.sl.map(s=>`<span class="ing ${slotOK(s)?'ok':'miss'}${s.g===3?' S':s.g===2?' R':''}">${esc(s.n)}</span>`).join('<span class="plus">+</span>'):ingHtml(r.ing)}</div></article>`}).join('')||'<p class="empty">ไม่พบเมนูที่ตรงกับตัวกรอง</p>';
+  $('grid').innerHTML=L.map(r=>{const k=rank.get(r.s);return `<article class="c${k&&k<=3?' hi':''}" id="d-${r.s}">${k&&k<=3?`<span class="rank">ขายดีอันดับ ${k}</span>`:''}${r.p?`<div class="price"><b>${r.p}</b><small>Dough</small></div>`:'<div class="price no">ยังไม่<br>จดราคา</div>'}<div class="hd"><img src="img/${r.s}.webp" alt="" loading="lazy"><div><h3>${esc(r.th)}</h3><div class="meta">${EQ[r.e]} · ${esc(r.ty)}</div></div></div><div class="st"><span class="pill">${BOLT}พลังงาน +${r.en}</span>${r.lv?`<span class="pill">เลเวล ${r.lv}</span>`:`<span class="pill">${r.k==='สูตรลับ'?'ได้จากเพื่อนบ้าน/เควสต์':'ทำอาหารอิสระ'}</span>`}${r.b?`<span class="pill buff">${esc(r.b)}</span>`:''}${hasPan()?(m=>m===0?'<span class="pill can">ทำได้เลย</span>':m===1?'<span class="pill need">ขาดอีก 1 อย่าง</span>':'')(miss(r)):''}</div><div class="ings">${hasPan()?r.sl.map(s=>`<span class="ing ${slotOK(s)?'ok':'miss'}${s.g===3?' S':s.g===2?' R':''}">${esc(s.n)}</span>`).join('<span class="plus">+</span>'):ingHtml(r.ing)}</div></article>`}).join('')||'<p class="empty">ไม่พบเมนูที่ตรงกับตัวกรอง</p>';
 }
 const toggle=(g,v)=>{const a=st.f[g],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);render()};
 $('fpanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.done){open=false;render();return}if(b.dataset.clear){st.f[b.dataset.clear]=[];render()}else toggle(b.dataset.g,b.dataset.v)});
