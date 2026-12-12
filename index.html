@@ -438,7 +438,7 @@ function ppScan(img, refs, names, opt = {}) {
     // keep the right-most run of glyphs that share a baseline and sit where the count is drawn
     glyphs.sort((p, q) => q.x1 - p.x1);
     const digits = [];
-    if (glyphs.length && glyphs[0].x1 > cx + D * 0.3 && glyphs[0].b > cy + D * 0.3) { const R = glyphs[0]; digits.push(R); if (R.x1 > cx + D * 0.39) for (const g of glyphs.slice(1)) if (Math.abs(g.b - R.b) <= Math.max(2, D * 0.03) && g.h >= R.h - Math.max(2, D * 0.03) && digits[digits.length - 1].x1 - g.x1 < D * 0.18) { if (g.h !== R.h) { const r1 = R.b - by1, r0 = r1 - R.h + 1; g.v = gvec(g.a, g.e, r0, r1); g.h = R.h } digits.push(g) } digits.reverse() }
+    if (glyphs.length && glyphs[0].x1 > cx + D * 0.3 && glyphs[0].b > cy + D * 0.3) { const R = glyphs[0]; digits.push(R); if (R.x1 > cx + D * (R.w < D * 0.07 ? 0.36 : 0.39)) for (const g of glyphs.slice(1)) if (Math.abs(g.b - R.b) <= Math.max(2, D * 0.03) && g.h >= R.h - Math.max(2, D * 0.03) && digits.length < 2 && digits[digits.length - 1].x1 - g.x1 < D * 0.18) { if (g.h !== R.h) { const r1 = R.b - by1, r0 = r1 - R.h + 1; g.v = gvec(g.a, g.e, r0, r1); g.h = R.h } digits.push(g) } digits.reverse() }
     let count = 1, countOK = true;
     if (digits.length && opt.digits) { const TP = opt.digits.dig || opt.digits, bl2 = opt.digits.tf === 'blur2';
       const tf = v => { if (!bl2) return v; const o = v.slice(); for (let y = 1; y < 11; y++) for (let x = 1; x < 7; x++) { const k = y * 8 + x; o[k] = (v[k - 8] + v[k + 8] + v[k - 1] + v[k + 1] + 4 * v[k]) / 8 } o[96] = v[96] * 2; return o };
