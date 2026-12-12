@@ -383,7 +383,12 @@ function ppScan(img, refs, names, opt = {}) {
   let bk = 0, bc = 0; for (const [k, c] of hist) if (c > bc) { bc = c; bk = k }
   const bg = [((bk >> 10) & 31) * 8 + 4, ((bk >> 5) & 31) * 8 + 4, (bk & 31) * 8 + 4];
   const mask = new Uint8Array(W * H);
-  for (let p = 0, i = 0; p < W * H; p++, i += 4) { const dr = px[i] - bg[0], dg = px[i + 1] - bg[1], db = px[i + 2] - bg[2]; mask[p] = dr * dr + dg * dg + db * db > (opt.mthr ?? 35) ** 2 ? 1 : 0 }
+  const mp = opt.photo && opt.mblur ? (() => { const o = new Float32Array(W * H * 4), R = opt.mblur; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let r = 0, g2 = 0, b = 0, n = 0; for (let yy = Math.max(0, y - R); yy <= Math.min(H - 1, y + R); yy++) for (let xx = Math.max(0, x - R); xx <= Math.min(W - 1, x + R); xx++) { const i = (yy * W + xx) * 4; r += px[i]; g2 += px[i + 1]; b += px[i + 2]; n++ } const o4 = (y * W + x) * 4; o[o4] = r / n; o[o4 + 1] = g2 / n; o[o4 + 2] = b / n } return o })() : px;
+  for (let p = 0, i = 0; p < W * H; p++, i += 4) { const dr = mp[i] - bg[0], dg = mp[i + 1] - bg[1], db = mp[i + 2] - bg[2]; mask[p] = dr * dr + dg * dg + db * db > (opt.mthr ?? 35) ** 2 ? 1 : 0 }
+  if (opt.photo && (opt.erode ?? 0) > 0) { // photos: smooth the mask and shrink it so faint circles don't join through noise in the gaps
+    const r = opt.erode, tmp = new Uint8Array(W * H);
+    for (let it = 0; it < r; it++) { tmp.set(mask); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const p = y * W + x; if (tmp[p] && (!tmp[p - 1] || !tmp[p + 1] || !tmp[p - W] || !tmp[p + W])) mask[p] = 0 } }
+  }
   // connected components
   const lab = new Int32Array(W * H), comps = []; const st = [];
   for (let p = 0; p < W * H; p++) {
@@ -397,8 +402,9 @@ function ppScan(img, refs, names, opt = {}) {
   const domC = c => { const ch = new Map(); for (let y = c.y0; y <= c.y1; y += 2) for (let x = c.x0; x <= c.x1; x += 2) { const p = y * W + x; if (lab[p] !== c.id) continue; const i = p * 4; const k = (px[i] >> 3) << 10 | (px[i + 1] >> 3) << 5 | (px[i + 2] >> 3); ch.set(k, (ch.get(k) || 0) + 1) } let ck = 0, cc = 0; for (const [k, n] of ch) if (n > cc) { cc = n; ck = k } return [((ck >> 10) & 31) * 8 + 4, ((ck >> 5) & 31) * 8 + 4, (ck & 31) * 8 + 4] };
   cand = cand.filter(c => { const q = domC(c); return q[0] + q[1] + q[2] > 330 });
   if (!cand.length) return { cells: [], bg };
-  const ws = cand.map(c => Math.min(c.w, c.h)).sort((a, b) => a - b); const D0 = ws[Math.floor(ws.length * 0.6)];
+  const ws = cand.map(c => Math.min(c.w, c.h)).sort((a, b) => a - b); let D0 = ws[Math.floor(ws.length * 0.6)];
   cand = cand.filter(c => c.w > D0 * 0.8 && c.w < D0 * 1.5 && c.h > D0 * 0.6 && (!opt.photo || c.h < D0 * 1.35));
+  if (opt.photo && opt.erode) D0 += 2 * opt.erode;
   const cells = [], NC = opt.numCol2 || [68, 62, 56];
   // photos look washed out: fit photo = a*screen + b per channel from the circle colours and the page, then undo it
   let CF = null;
@@ -544,7 +550,7 @@ async function readBag(file){let D;try{D=await scanData()}catch(e){throw {error:
  const live=r.cells.filter(c=>!c.cut);let photo=false;
  if(!live.length||live.filter(c=>c.top[0][1]>60||!c.countOK).length/live.length>=0.6){
   // looks like a photo of the screen: even out the light and colour, then read it at a size where circles are ~86px
-  photo=true;const po={scale:0.9,dsoft:45,digits:D.digits,cats:D.cats,photo:true,mthr:15,pthr:185};
+  photo=true;const po={scale:0.9,dsoft:45,digits:D.digits,cats:D.cats,photo:true,mthr:14,erode:2,mblur:2,pthr:185};
   let q=ppScan(img,D.refs,D.names,{...po,W:860});if(q.D0&&(q.D0<76||q.D0>98))q=ppScan(img,D.refs,D.names,{...po,W:Math.max(450,Math.min(1400,Math.round(860*86/q.D0)))});r=q;
   const pl=r.cells.filter(c=>!c.cut);if(!pl.length||pl.filter(c=>c.top[0][1]>90).length/pl.length>=0.6)throw {error:'photo'}}
  const ok=photo?(d,m)=>d<=76||(d<=90&&m>=12):(d,m)=>d<=71||(d<=92&&m>=9);
