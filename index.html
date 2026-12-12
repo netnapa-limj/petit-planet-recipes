@@ -345,22 +345,45 @@ function applyAI(res){aiOK=true;const got=[];if(!aiAppend)aiIt=[];for(const it o
 $('clearp').addEventListener('click',()=>{aiIt=[];saveAI();pan={};st.f.m=[];renderPan();render()});
 $('showcan').addEventListener('click',()=>{st.f.m=['0'];render();$('grid').scrollIntoView({behavior:'smooth',block:'start'})});
 let busy=false;
-const ERR={bad_image:'อ่านไฟล์รูปนี้ไม่ได้ ลองแคปใหม่เป็น PNG หรือ JPG',load:'โหลดข้อมูลไอคอนไม่สำเร็จ เช็คอินเทอร์เน็ตแล้วลองใหม่',none:'ไม่เจอวัตถุดิบในรูปนี้ ลองแคปหน้ากระเป๋าให้เห็นวงกลมไอคอนชัดๆ',photo:'รูปนี้อ่านไม่ออก น่าจะเป็นรูปที่ถ่ายจอด้วยกล้อง ให้ใช้การแคปหน้าจอแทน (คอม: กด Win+Shift+S หรือ PrtSc · มือถือ: ปุ่มแคปหน้าจอ)'};
+const ERR={bad_image:'อ่านไฟล์รูปนี้ไม่ได้ ลองแคปใหม่เป็น PNG หรือ JPG',load:'โหลดข้อมูลไอคอนไม่สำเร็จ เช็คอินเทอร์เน็ตแล้วลองใหม่',none:'ไม่เจอวัตถุดิบในรูปนี้ ลองแคปหน้ากระเป๋าให้เห็นวงกลมไอคอนชัดๆ',photo:'รูปนี้อ่านไม่ออก ถ้าถ่ายจอด้วยกล้อง ลองถ่ายให้ตรง เต็มกรอบ และไม่มีแสงสะท้อน หรือใช้การแคปหน้าจอจะแม่นที่สุด'};
 // ตัวสแกนแบบเทียบไอคอน: ทำงานในเบราว์เซอร์ ไม่ใช้ AI ไม่ส่งรูปไปไหน
 // Petit Planet bag scanner: find circle cells, match icons, read stars/tier.
 // refs: Uint8Array of N*N*4 per icon (RGBA, full 100x100 frame resized to N), names: array
 function ppScan(img, refs, names, opt = {}) {
-  const N = opt.N || 24, SCALE = opt.scale || 1.0, W = Math.max(360, Math.min(1400, img.width));
+  const N = opt.N || 24, SCALE = opt.scale || 1.0, W = opt.W || Math.max(360, Math.min(1400, img.width));
   const H = Math.round(img.height * W / img.width);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H);
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0, W, H);
+  if (opt.photo && img.width > W * 1.2) { // area-average downscale: canvas resampling aliases fine detail in photos
+    const SW = Math.min(img.width, W * 3), SH = Math.round(img.height * SW / img.width), c2 = document.createElement('canvas'); c2.width = SW; c2.height = SH; const g2 = c2.getContext('2d', { willReadFrequently: true }); g2.drawImage(img, 0, 0, SW, SH);
+    const sp = g2.getImageData(0, 0, SW, SH).data, id = g.getImageData(0, 0, W, H), dp = id.data, fx = SW / W, fy = SH / H;
+    for (let y = 0; y < H; y++) { const y0 = Math.floor(y * fy), y1 = Math.max(y0 + 1, Math.min(SH, Math.floor((y + 1) * fy))); for (let x = 0; x < W; x++) { const x0 = Math.floor(x * fx), x1 = Math.max(x0 + 1, Math.min(SW, Math.floor((x + 1) * fx))); let r = 0, gg = 0, bb = 0, n = 0; for (let Y = y0; Y < y1; Y++) for (let X = x0; X < x1; X++) { const i = (Y * SW + X) * 4; r += sp[i]; gg += sp[i + 1]; bb += sp[i + 2]; n++ } const o = (y * W + x) * 4; dp[o] = r / n; dp[o + 1] = gg / n; dp[o + 2] = bb / n; dp[o + 3] = 255 } }
+    g.putImageData(id, 0, 0) }
   const px = g.getImageData(0, 0, W, H).data;
+  // flatten uneven lighting (photos of a screen): divide by a smooth estimate of the bright page colour
+  if (opt.photo && opt.flat !== false) {
+    const B = Math.max(8, Math.round(W / 14)), bw = Math.ceil(W / B), bh = Math.ceil(H / B), loc = new Float32Array(bw * bh * 3);
+    for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
+      const vals = [[], [], []];
+      for (let y = by * B; y < Math.min(H, by * B + B); y += 2) for (let x = bx * B; x < Math.min(W, bx * B + B); x += 2) { const i = (y * W + x) * 4; const s = px[i] + px[i + 1] + px[i + 2]; vals[0].push(s); vals[1].push(i) }
+      const ord = vals[0].map((s, j) => [s, vals[1][j]]).sort((p, q) => p[0] - q[0]); const pick = ord.slice(Math.floor(ord.length * 0.8), Math.floor(ord.length * 0.95)); let r = 0, gg = 0, b2 = 0; for (const [, i] of pick) { r += px[i]; gg += px[i + 1]; b2 += px[i + 2] } const n = Math.max(1, pick.length); const o = (by * bw + bx) * 3; loc[o] = r / n; loc[o + 1] = gg / n; loc[o + 2] = b2 / n }
+    // max over 3x3 blocks so block that are mostly cells still see the page between them, then average 3x3 to smooth
+    const mx = new Float32Array(loc.length), sm = new Float32Array(loc.length);
+    for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) { let bs = -1, bo = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = bx + dx, Y = by + dy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const o = (Y * bw + X) * 3, s = loc[o] + loc[o + 1] + loc[o + 2]; if (s > bs) { bs = s; bo = o } } const o = (by * bw + bx) * 3; mx[o] = loc[bo]; mx[o + 1] = loc[bo + 1]; mx[o + 2] = loc[bo + 2] }
+    for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) for (let c = 0; c < 3; c++) { let s = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = bx + dx, Y = by + dy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; s += mx[(Y * bw + X) * 3 + c]; n++ } sm[(by * bw + bx) * 3 + c] = s / n }
+    const REF = opt.pageRef || [233, 229, 212];
+    for (let y = 0; y < H; y++) { const fy = Math.min(bh - 1.001, Math.max(0, y / B - 0.5)), y0 = Math.floor(fy), ty = fy - y0, y1 = Math.min(bh - 1, y0 + 1);
+      for (let x = 0; x < W; x++) { const fx = Math.min(bw - 1.001, Math.max(0, x / B - 0.5)), x0 = Math.floor(fx), tx = fx - x0, x1 = Math.min(bw - 1, x0 + 1), i = (y * W + x) * 4;
+        for (let c = 0; c < 3; c++) { const v = (sm[(y0 * bw + x0) * 3 + c] * (1 - tx) + sm[(y0 * bw + x1) * 3 + c] * tx) * (1 - ty) + (sm[(y1 * bw + x0) * 3 + c] * (1 - tx) + sm[(y1 * bw + x1) * 3 + c] * tx) * ty; px[i + c] = Math.min(255, px[i + c] * REF[c] / Math.max(40, v)) } } }
+  }
+  if (opt.dbg) { const id = g.getImageData(0, 0, W, H); id.data.set(px); g.putImageData(id, 0, 0); opt.dbg.url = cv.toDataURL() }
   // page background = most common quantized color
   const hist = new Map(); for (let i = 0; i < px.length; i += 16) { const k = (px[i] >> 3) << 10 | (px[i + 1] >> 3) << 5 | (px[i + 2] >> 3); hist.set(k, (hist.get(k) || 0) + 1) }
   let bk = 0, bc = 0; for (const [k, c] of hist) if (c > bc) { bc = c; bk = k }
   const bg = [((bk >> 10) & 31) * 8 + 4, ((bk >> 5) & 31) * 8 + 4, (bk & 31) * 8 + 4];
   const mask = new Uint8Array(W * H);
-  for (let p = 0, i = 0; p < W * H; p++, i += 4) { const dr = px[i] - bg[0], dg = px[i + 1] - bg[1], db = px[i + 2] - bg[2]; mask[p] = dr * dr + dg * dg + db * db > 35 * 35 ? 1 : 0 }
+  for (let p = 0, i = 0; p < W * H; p++, i += 4) { const dr = px[i] - bg[0], dg = px[i + 1] - bg[1], db = px[i + 2] - bg[2]; mask[p] = dr * dr + dg * dg + db * db > (opt.mthr ?? 35) ** 2 ? 1 : 0 }
   // connected components
   const lab = new Int32Array(W * H), comps = []; const st = [];
   for (let p = 0; p < W * H; p++) {
@@ -375,39 +398,39 @@ function ppScan(img, refs, names, opt = {}) {
   cand = cand.filter(c => { const q = domC(c); return q[0] + q[1] + q[2] > 330 });
   if (!cand.length) return { cells: [], bg };
   const ws = cand.map(c => Math.min(c.w, c.h)).sort((a, b) => a - b); const D0 = ws[Math.floor(ws.length * 0.6)];
-  cand = cand.filter(c => c.w > D0 * 0.8 && c.w < D0 * 1.5 && c.h > D0 * 0.6);
-  const cells = [];
-  for (const c of cand) {
-    const D = D0;
-    // circle colour = most common colour inside the blob; centre = centroid of those pixels (robust to sparkles, numbers, highlight rings)
-    const ch = new Map();
-    for (let y = c.y0; y <= c.y1; y += 2) for (let x = c.x0; x <= c.x1; x += 2) { const p = y * W + x; if (lab[p] !== c.id) continue; const i = p * 4; const k = (px[i] >> 3) << 10 | (px[i + 1] >> 3) << 5 | (px[i + 2] >> 3); ch.set(k, (ch.get(k) || 0) + 1) }
-    let ck = 0, cc = 0; for (const [k, n] of ch) if (n > cc) { cc = n; ck = k }
-    const ring = [((ck >> 10) & 31) * 8 + 4, ((ck >> 5) & 31) * 8 + 4, (ck & 31) * 8 + 4];
-    let sx0 = 0, sy0 = 0, sn = 0, minx = W, maxx = 0, miny = H, maxy = 0;
-    for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) { const p = y * W + x; if (lab[p] !== c.id) continue; const i = p * 4, dr = px[i] - ring[0], dg = px[i + 1] - ring[1], db = px[i + 2] - ring[2]; if (dr * dr + dg * dg + db * db < 28 * 28) { sx0 += x; sy0 += y; sn++; if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y } }
-    if (sn < 20) continue;
-    // use the extent of circle-colour pixels; if cut by the image edge, anchor to the visible side
-    let cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
-    const cut = maxx - minx < D * 0.8 || maxy - miny < D * 0.8;
-    if (maxx - minx < D * 0.8) cx = minx <= 1 ? maxx - D / 2 : minx + D / 2;
-    if (maxy - miny < D * 0.8) cy = miny <= 1 ? maxy - D / 2 : miny + D / 2;
+  cand = cand.filter(c => c.w > D0 * 0.8 && c.w < D0 * 1.5 && c.h > D0 * 0.6 && (!opt.photo || c.h < D0 * 1.35));
+  const cells = [], NC = opt.numCol2 || [68, 62, 56];
+  // photos look washed out: fit photo = a*screen + b per channel from the circle colours and the page, then undo it
+  let CF = null;
+  if (opt.photo && opt.cfit !== false) {
+    const RR = [[204, 204, 196], [156, 132, 164], [131, 179, 188], [212, 164, 60]], acc = RR.map(() => [0, 0, 0, 0]);
+    for (const c of cand) { const q = domC(c), qs = q[0] + q[1] + q[2]; let bi = -1, bd = 0.0012; RR.forEach((r, i) => { const rs = r[0] + r[1] + r[2]; let d = 0; for (let k = 0; k < 3; k++) d += (q[k] / qs - r[k] / rs) ** 2; if (d < bd) { bd = d; bi = i } }); if (bi >= 0 && qs > RR[bi][0] + RR[bi][1] + RR[bi][2] - 30) { const a = acc[bi]; a[0] += q[0]; a[1] += q[1]; a[2] += q[2]; a[3]++ } }
+    const pairs = [[opt.pageRef || [233, 229, 212], bg]]; acc.forEach((a, i) => { if (a[3] >= 2) pairs.push([RR[i], [a[0] / a[3], a[1] / a[3], a[2] / a[3]]]) });
+    if (pairs.length >= 2) CF = [0, 1, 2].map(k => { const n = pairs.length, mx = pairs.reduce((s, p) => s + p[0][k], 0) / n, my = pairs.reduce((s, p) => s + p[1][k], 0) / n; let sxy = 0, sxx = 0; for (const p of pairs) { sxy += (p[0][k] - mx) * (p[1][k] - my); sxx += (p[0][k] - mx) ** 2 } let a = sxx ? sxy / sxx : 1; a = Math.max(0.45, Math.min(1.2, a)); return [a, my - a * mx] });
+    if (opt.dbg) opt.dbg.cf = { CF, pairs };
+  }
+  const proc = (cx, cy, D, cut, ring) => {
     // sample the icon frame
-    const S = D * SCALE, sx = cx - S / 2, sy = cy - S / 2, cell = new Float32Array(N * N * 3);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const fx = sx + (x + 0.5) * S / N, fy = sy + (y + 0.5) * S / N; const X = Math.max(0, Math.min(W - 1, Math.round(fx))), Y = Math.max(0, Math.min(H - 1, Math.round(fy))); const i = (Y * W + X) * 4, o = (y * N + x) * 3; cell[o] = px[i]; cell[o + 1] = px[i + 1]; cell[o + 2] = px[i + 2]
-    }
-    // match
-    const sz = N * N * 4; let best = [], ref;
-    for (let r = 0; r < names.length; r++) {
-      let s = 0, wsum = 0; const b = r * sz;
+    const sample = (scx, scy, S, box) => { const sx = scx - S / 2, sy = scy - S / 2, cell = new Float32Array(N * N * 3);
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const o = (y * N + x) * 3;
+        if (!box) { const fx = sx + (x + 0.5) * S / N, fy = sy + (y + 0.5) * S / N; const X = Math.max(0, Math.min(W - 1, Math.round(fx))), Y = Math.max(0, Math.min(H - 1, Math.round(fy))); const i = (Y * W + X) * 4; cell[o] = px[i]; cell[o + 1] = px[i + 1]; cell[o + 2] = px[i + 2]; continue }
+        const x0 = Math.max(0, Math.floor(sx + x * S / N)), x1 = Math.min(W - 1, Math.max(x0, Math.ceil(sx + (x + 1) * S / N) - 1)), y0 = Math.max(0, Math.floor(sy + y * S / N)), y1 = Math.min(H - 1, Math.max(y0, Math.ceil(sy + (y + 1) * S / N) - 1));
+        let r = 0, g = 0, b = 0, n = 0; for (let Y = y0; Y <= y1; Y++) for (let X = x0; X <= x1; X++) { const i = (Y * W + X) * 4; r += px[i]; g += px[i + 1]; b += px[i + 2]; n++ } cell[o] = r / n; cell[o + 1] = g / n; cell[o + 2] = b / n }
+      return cell };
+    const sz = N * N * 4;
+    const score = (cell, r) => { let s = 0, wsum = 0; const b = r * sz;
       for (let j = 0, o = 0; j < sz; j += 4, o += 3) { const a = refs[b + j + 3] / 255; if (a < 0.6) continue; const dr = cell[o] - refs[b + j], dg = cell[o + 1] - refs[b + j + 1], db = cell[o + 2] - refs[b + j + 2]; s += a * Math.sqrt(dr * dr + dg * dg + db * db); wsum += a }
-      // penalise refs whose opaque area is where the cell shows plain circle colour
       let bgHit = 0, bgN = 0;
       for (let j = 0, o = 0; j < sz; j += 4, o += 3) { if (refs[b + j + 3] > 40) continue; const dr = cell[o] - ring[0], dg = cell[o + 1] - ring[1], db = cell[o + 2] - ring[2]; bgN++; if (dr * dr + dg * dg + db * db > 50 * 50) bgHit++ }
-      const d = wsum ? s / wsum + 40 * (bgN ? bgHit / bgN : 0) : 999; best.push([d, r]);
-    }
+      return wsum ? s / wsum + 40 * (bgN ? bgHit / bgN : 0) : 999 };
+    const unf = c => { if (CF) for (let o = 0; o < c.length; o++) { const f = CF[o % 3]; c[o] = Math.max(0, Math.min(255, (c[o] - f[1]) / f[0])) } return c };
+    if (CF) ring = [0, 1, 2].map(k => Math.max(0, Math.min(255, (ring[k] - CF[k][1]) / CF[k][0])));
+    const cell = unf(sample(cx, cy, D * SCALE, !!opt.photo));
+    let best = []; for (let r = 0; r < names.length; r++) best.push([score(cell, r), r]);
     best.sort((a, b) => a[0] - b[0]);
+    if (opt.photo) { // refine the closest refs over small changes of size and position
+      const cands = best.slice(0, opt.refineN || 40).map(x => x[1]), vs = []; for (const k of [0.84, 0.92, 1, 1.08]) for (const ox of [-0.05, 0, 0.05]) for (const oy of [-0.05, 0, 0.05]) vs.push(unf(sample(cx + ox * D, cy + oy * D, D * SCALE * k, true)));
+      best = cands.map(r => { let m = 1e9; for (const v of vs) m = Math.min(m, score(v, r)); return [m, r] }); best.sort((a, b) => a[0] - b[0]) }
     const top = best.slice(0, 3).map(([d, r]) => [names[r], Math.round(d), r]);
     // stars: count pale-yellow sparkle blobs at the top-left of the circle
     const sp = (x, y) => { const i = (y * W + x) * 4; return px[i] > 240 && px[i + 1] > 238 && px[i + 2] > 185 && px[i + 2] < 238 };
@@ -422,15 +445,24 @@ function ppScan(img, refs, names, opt = {}) {
     const centers = []; for (const [bx, by] of blobs.filter(([bx, by]) => { const r = Math.hypot(bx - cx, by - cy); return r > D * 0.32 && r < D * 0.6 && bx < cx && by < cy })) if (!centers.some(([qx, qy]) => Math.hypot(qx - bx, qy - by) < D * 0.1)) centers.push([bx, by]);
     stars = Math.max(1, Math.min(3, centers.length));
     // count digits: fixed box at the bottom-right of the circle; darkness = closeness to the number colour
-    const bx1 = Math.round(cx + D * (opt.dx1 ?? 0.1)), bx2 = Math.min(W - 1, Math.round(cx + D * 0.45)), by1 = Math.round(cy + D * (opt.dy1 ?? 0.22)), by2 = Math.min(H - 1, Math.round(cy + D * 0.4));
+    const PH = !!opt.photo, bx1 = Math.round(cx + D * (PH ? opt.pbx1 ?? 0.1 : opt.dx1 ?? 0.1)), bx2 = Math.min(W - 1, Math.round(cx + D * (PH ? opt.pbx2 ?? 0.62 : 0.45))), by1 = Math.round(cy + D * (PH ? opt.pby1 ?? 0.14 : opt.dy1 ?? 0.22)), by2 = Math.min(H - 1, Math.round(cy + D * (PH ? opt.pby2 ?? 0.5 : 0.4)));
+    let pth = opt.pthr ?? 165; if (PH && opt.adapt) { const Ls = []; for (let y = by1; y < by2; y += 2) for (let x = bx1; x < bx2; x += 2) { const i = (y * W + x) * 4; Ls.push((px[i] + px[i + 1] + px[i + 2]) / 3) } Ls.sort((a, b) => a - b); if (Ls.length) pth = Math.min(185, Ls[Math.floor(Ls.length * 0.7)] - (opt.adrop ?? 40)) }
     const bw = Math.max(0, bx2 - bx1), bh = Math.max(0, by2 - by1), dm = new Float32Array(bw * bh);
-    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const i = ((by1 + y) * W + bx1 + x) * 4, er = px[i] - 88, eg = px[i + 1] - 66, eb = px[i + 2] - 38; dm[y * bw + x] = Math.max(0, 1 - Math.sqrt(er * er + eg * eg + eb * eb) / (opt.dsoft ?? 60)) }
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const i = ((by1 + y) * W + bx1 + x) * 4, er = px[i] - 88, eg = px[i + 1] - 66, eb = px[i + 2] - 38, fr = px[i] - NC[0], fg = px[i + 1] - NC[1], fb = px[i + 2] - NC[2]; dm[y * bw + x] = opt.photo ? (Math.max(px[i], px[i + 1], px[i + 2]) - Math.min(px[i], px[i + 1], px[i + 2]) < 70 ? Math.max(0, Math.min(1, (pth - (px[i] + px[i + 1] + px[i + 2]) / 3) / 30)) : 0) : Math.max(0, 1 - Math.sqrt(er * er + eg * eg + eb * eb) / (opt.dsoft ?? 60)) }
     const colS = new Float32Array(bw); for (let x = 0; x < bw; x++) for (let y = 0; y < bh; y++) colS[x] += dm[y * bw + x];
     const segs = []; let inS = -1; for (let x = 0; x <= bw; x++) { const on = x < bw && colS[x] > 0.9; if (on && inS < 0) inS = x; if (!on && inS >= 0) { segs.push([inS, x - 1]); inS = -1 } }
     const glyphs = [];
     const gvec = (a, b, r0, r1) => { const GW = 8, GH = 12, gh = r1 - r0 + 1, gw = b - a + 1, v = new Array(GW * GH + 1).fill(0), cnt = new Array(GW * GH).fill(0);
       for (let y = r0; y <= r1; y++) for (let x = a; x <= b; x++) { const k = Math.min(GH - 1, Math.floor((y - r0) / gh * GH)) * GW + Math.min(GW - 1, Math.floor((x - a) / gw * GW)); v[k] += dm[y * bw + x]; cnt[k]++ }
       const o = v.map((s, k) => k < GW * GH ? (cnt[k] ? +(s / cnt[k]).toFixed(2) : 0) : 0); o[GW * GH] = +(3 * gw / gh).toFixed(2); return o };
+    if (opt.photo && opt.cc2 !== false) { // connected parts of the dark map: digits that touch icon strokes in a column stay separate
+      const seen = new Uint8Array(bw * bh);
+      for (let s = 0; s < bw * bh; s++) { if (seen[s] || dm[s] < 0.45) continue; const q = [s]; seen[s] = 1; let x0 = bw, x1 = -1, y0 = bh, y1 = -1, n = 0;
+        while (q.length) { const v = q.pop(), vx = v % bw, vy = (v / bw) | 0; n++; if (vx < x0) x0 = vx; if (vx > x1) x1 = vx; if (vy < y0) y0 = vy; if (vy > y1) y1 = vy;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = vx + dx, ny = vy + dy; if (nx < 0 || ny < 0 || nx >= bw || ny >= bh) continue; const r = ny * bw + nx; if (!seen[r] && dm[r] >= 0.45) { seen[r] = 1; q.push(r) } } }
+        const gh = y1 - y0 + 1, gw = x1 - x0 + 1; if (gh < D * 0.09 || gh > D * 0.22 || gw > D * 0.16 || n < 6) continue;
+        glyphs.push({ x1: bx1 + x1, b: by1 + y1, h: gh, w: gw, a: x0, e: x1, v: gvec(x0, x1, y0, y1) }) }
+    } else
     for (const [a, b] of segs) {
       let r0 = -1, r1 = -1; for (let y = 0; y < bh; y++) { let s = 0; for (let x = a; x <= b; x++) s += dm[y * bw + x]; if (s > 0.6) { if (r0 < 0) r0 = y; r1 = y } }
       if (r0 < 0) continue; const gh = r1 - r0 + 1, gw = b - a + 1; if (gh < D * 0.08 || gh > D * 0.2 || gw > D * 0.16) continue;
@@ -439,28 +471,85 @@ function ppScan(img, refs, names, opt = {}) {
     // keep the right-most run of glyphs that share a baseline and sit where the count is drawn
     glyphs.sort((p, q) => q.x1 - p.x1);
     const digits = [];
-    if (glyphs.length && glyphs[0].x1 > cx + D * 0.3 && glyphs[0].b > cy + D * 0.3) { const R = glyphs[0]; digits.push(R); if (R.x1 > cx + D * (R.w < D * 0.07 ? 0.36 : 0.39)) for (const g of glyphs.slice(1)) if (Math.abs(g.b - R.b) <= Math.max(2, D * 0.03) && g.h >= R.h - Math.max(2, D * 0.03) && digits.length < 2 && digits[digits.length - 1].x1 - g.x1 < D * 0.18) { if (g.h !== R.h) { const r1 = R.b - by1, r0 = r1 - R.h + 1; g.v = gvec(g.a, g.e, r0, r1); g.h = R.h } digits.push(g) } digits.reverse() }
+    if (glyphs.length && glyphs[0].x1 > cx + D * 0.3 && glyphs[0].b > cy + D * 0.3) { const R = glyphs[0]; digits.push(R); const PT = opt.photo ? 0.06 : 0.03; if (R.x1 > cx + D * (opt.photo ? 0.3 : R.w < D * 0.07 ? 0.36 : 0.39)) for (const g of glyphs.slice(1)) if (Math.abs(g.b - R.b) <= Math.max(2, D * PT) && g.h >= R.h - Math.max(2, D * PT) && digits.length < 2 && digits[digits.length - 1].x1 - g.x1 < D * 0.18) { if (g.h !== R.h) { const r1 = R.b - by1, r0 = r1 - R.h + 1; g.v = gvec(g.a, g.e, r0, r1); g.h = R.h } digits.push(g) } digits.reverse() }
     let count = 1, countOK = true;
     if (digits.length && opt.digits) { const TP = opt.digits.dig || opt.digits, bl2 = opt.digits.tf === 'blur2';
       const tf = v => { if (!bl2) return v; const o = v.slice(); for (let y = 1; y < 11; y++) for (let x = 1; x < 7; x++) { const k = y * 8 + x; o[k] = (v[k - 8] + v[k + 8] + v[k - 1] + v[k + 1] + 4 * v[k]) / 8 } o[96] = v[96] * 2; return o };
-      let s = ''; for (const g of digits) { const gv = tf(g.v); let bd = 1e9, bl = '?'; for (const [l, vs] of Object.entries(TP)) for (const tv of vs) { let d = 0; for (let k = 0; k < tv.length; k++) d += (tv[k] - gv[k]) ** 2; if (d < bd) { bd = d; bl = l } } g.lab = bl; g.d = +bd.toFixed(2); if (bd > (bl2 ? 6 : 6)) countOK = false; s += bl } count = parseInt(s, 10) || 1 }
+      let s = ''; for (const g of digits) { const gv = tf(g.v); let bd = 1e9, bl = '?'; for (const [l, vs] of Object.entries(TP)) for (const tv of vs) { let d = 0; for (let k = 0; k < tv.length; k++) d += (tv[k] - gv[k]) ** 2; if (d < bd) { bd = d; bl = l } } g.lab = bl; g.d = +bd.toFixed(2); if (bd > (bl2 ? 6 : 6)) countOK = false; s += bl }
+      if (opt.photo && digits.length === 2 && (digits[0].d > 17 || digits[0].w > digits[0].h * 1.1)) { s = digits[1].lab; countOK = digits[1].d <= 6; digits.shift() } count = parseInt(s, 10) || 1 }
     else if (digits.length) countOK = false;
-    cells.push({ x: Math.round(cx), y: Math.round(cy), D: Math.round(D), cut, ring: ring.map(Math.round), top, stars, count, countOK, digits, blobs: centers.map(c => c.map(Math.round)) });
+    return { rank: opt.photo ? best.slice(0, 40) : undefined, x: Math.round(cx), y: Math.round(cy), D: Math.round(D), cut, ring: ring.map(Math.round), top, stars, count, countOK, digits, blobs: centers.map(c => c.map(Math.round)) };
+  };
+  for (const c of cand) {
+    const D = D0;
+    // circle colour = most common colour inside the blob; centre = centroid of those pixels (robust to sparkles, numbers, highlight rings)
+    const ch = new Map();
+    for (let y = c.y0; y <= c.y1; y += 2) for (let x = c.x0; x <= c.x1; x += 2) { const p = y * W + x; if (lab[p] !== c.id) continue; const i = p * 4; const k = (px[i] >> 3) << 10 | (px[i + 1] >> 3) << 5 | (px[i + 2] >> 3); ch.set(k, (ch.get(k) || 0) + 1) }
+    let ck = 0, cc = 0; for (const [k, n] of ch) if (n > cc) { cc = n; ck = k }
+    let ring = [((ck >> 10) & 31) * 8 + 4, ((ck >> 5) & 31) * 8 + 4, (ck & 31) * 8 + 4];
+    let sx0 = 0, sy0 = 0, sn = 0, minx = W, maxx = 0, miny = H, maxy = 0;
+    for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) { const p = y * W + x; if (lab[p] !== c.id) continue; const i = p * 4, dr = px[i] - ring[0], dg = px[i + 1] - ring[1], db = px[i + 2] - ring[2]; if (dr * dr + dg * dg + db * db < 28 * 28) { sx0 += x; sy0 += y; sn++; if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y } }
+    if (sn < 20) continue;
+    // use the extent of circle-colour pixels; if cut by the image edge, anchor to the visible side
+    let cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+    const cut = maxx - minx < D * 0.8 || maxy - miny < D * 0.8;
+    if (maxx - minx < D * 0.8) cx = minx <= 1 ? maxx - D / 2 : minx + D / 2;
+    if (maxy - miny < D * 0.8) cy = miny <= 1 ? maxy - D / 2 : miny + D / 2;
+    cells.push(proc(cx, cy, D, cut, ring));
   }
+
+  if (opt.photo && cells.length >= 6) {
+    const ok = cells.filter(c => !c.cut).sort((a, b) => a.y - b.y), rows = [];
+    for (const c of ok) { const r = rows.find(r => Math.abs(r.y - c.y) < D0 * 0.5); if (r) { r.cs.push(c); r.y = r.cs.reduce((s, q) => s + q.y, 0) / r.cs.length } else rows.push({ y: c.y, cs: [c] }) }
+    rows.sort((a, b) => a.y - b.y);
+    const full = rows.filter(r => r.cs.length === 4).map(r => r.cs.slice().sort((a, b) => a.x - b.x));
+    if (full.length >= 2) {
+      // per-column x = a + b*y, and row tilt
+      const col = [0, 1, 2, 3].map(k => { const P = full.map(r => [r[k].y, r[k].x]); const my = P.reduce((s, p) => s + p[0], 0) / P.length, mx = P.reduce((s, p) => s + p[1], 0) / P.length; let sxy = 0, syy = 0; for (const [y, x] of P) { sxy += (y - my) * (x - mx); syy += (y - my) ** 2 } const b = syy ? sxy / syy : 0; return y => mx + b * (y - my) });
+      const tilt = full.reduce((s, r) => s + (r[3].y - r[0].y) / Math.max(1, r[3].x - r[0].x), 0) / full.length;
+      const sp = []; for (let i = 1; i < rows.length; i++) sp.push(rows[i].y - rows[i - 1].y); const sp2 = sp.filter(s => s > D0 * 0.8).sort((a, b) => a - b), step = sp2[Math.floor(sp2.length / 2)] || D0 * 1.2;
+      const ys = []; for (let i = 0; i < rows.length; i++) { ys.push(rows[i].y); if (i + 1 < rows.length) { const g = rows[i + 1].y - rows[i].y, n = Math.round(g / step); for (let j = 1; j < n; j++) ys.push(rows[i].y + g * j / n) } }
+      const old = cells.splice(0, cells.length), used = new Set();
+      for (const ry of ys) for (let k = 0; k < 4; k++) {
+        const mx = (col[0](ry) + col[3](ry)) / 2, x = col[k](ry), y = ry + tilt * (x - mx);
+        const near = old.filter(c => !used.has(c) && !c.cut && Math.hypot(c.x - x, c.y - y) < D0 * 0.3).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+        if (near) { used.add(near); cells.push(near); continue }
+        if (x < D0 * 0.5 || x > W - D0 * 0.5 || y < D0 * 0.5 || y > H - D0 * 0.5) continue;
+        const ch = new Map(); for (let a = 0; a < 48; a++) { const t = a / 48 * Math.PI * 2; for (const rr of [0.36, 0.4, 0.44]) { const X = Math.round(x + Math.cos(t) * D0 * rr), Y = Math.round(y + Math.sin(t) * D0 * rr), i = (Y * W + X) * 4; const q = (px[i] >> 3) << 10 | (px[i + 1] >> 3) << 5 | (px[i + 2] >> 3); ch.set(q, (ch.get(q) || 0) + 1) } }
+        let ck = 0, cc = 0; for (const [q, n] of ch) if (n > cc) { cc = n; ck = q }
+        const ring = [((ck >> 10) & 31) * 8 + 4, ((ck >> 5) & 31) * 8 + 4, (ck & 31) * 8 + 4];
+        if (Math.hypot(ring[0] - bg[0], ring[1] - bg[1], ring[2] - bg[2]) < 10) continue;
+        const c = proc(x, y, D0, false, ring); c.grid = true; cells.push(c);
+      }
+    }
+  }
+  // a bag tab shows one kind of thing: in photos, re-pick off-kind matches among the same kind as the confident ones
+  if (opt.photo && opt.cats) {
+    const n = [0, 0]; for (const c of cells) if (!c.cut && c.top[0][1] < 60) n[opt.cats[c.top[0][2]]]++;
+    const dom = n[1] >= 4 && n[1] >= 3 * n[0] ? 1 : n[0] >= 4 && n[0] >= 3 * n[1] ? 0 : -1;
+    if (dom >= 0) for (const c of cells) { if (!c.rank) continue; const r = c.rank.filter(([, i]) => opt.cats[i] === dom); if (r.length && opt.cats[c.top[0][2]] !== dom) { c.top = r.slice(0, 3).map(([d, i]) => [names[i], Math.round(d), i]); c.repicked = true } }
+  }
+  for (const c of cells) delete c.rank;
   cells.sort((a, b) => (Math.abs(a.y - b.y) < D0 * 0.4 ? a.x - b.x : a.y - b.y));
   return { cells, bg, D0 };
 }
 
 let SCANDATA=null;
-async function scanData(){if(SCANDATA)return SCANDATA;const [b,n,d]=await Promise.all([fetch('scan/icons24.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),fetch('scan/icons24.json').then(r=>r.json()),fetch('scan/digits.json').then(r=>r.json())]);SCANDATA={refs:new Uint8Array(b),names:n,digits:d};return SCANDATA}
+async function scanData(){if(SCANDATA)return SCANDATA;const [b,n,d,c]=await Promise.all([fetch('scan/icons24.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),fetch('scan/icons24.json').then(r=>r.json()),fetch('scan/digits.json').then(r=>r.json()),fetch('scan/cats.json').then(r=>r.json())]);SCANDATA={refs:new Uint8Array(b),names:n,digits:d,cats:c};return SCANDATA}
 const aiReady=()=>true;
 function aiUI(){$('aino').hidden=true;$('aiok').hidden=false;$('who').textContent='อ่านรูปในเครื่องคุณ ฟรี ไม่มีโควต้า'}
 function loadImg(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(u);ok(img)};img.onerror=()=>no({error:'bad_image'});img.src=u})}
-let scanUnsure=0,scanSkip=0;
-async function readBag(file){let D;try{D=await scanData()}catch(e){throw {error:'load'}}const img=await loadImg(file);const r=ppScan(img,D.refs,D.names,{scale:0.9,dsoft:45,digits:D.digits});
- const live=r.cells.filter(c=>!c.cut);if(live.length&&live.filter(c=>c.top[0][1]>60||!c.countOK).length/live.length>=0.6)throw {error:'photo'};
- const items=[];let skip=0,unsure=0;for(const c of r.cells){if(c.cut)continue;const t0=c.top[0],t1=c.top[1]||[0,999];if(t0[0][0]==='!'||!(t0[1]<=71||(t0[1]<=92&&t1[1]-t0[1]>=9))){skip++;continue}if(!c.countOK)unsure++;const ex=items.find(x=>x.name===c.top[0][0]&&x.stars===c.stars);if(ex)ex.count+=c.count;else items.push({name:c.top[0][0],count:c.count,stars:c.stars})}
- scanSkip+=skip;scanUnsure+=unsure;if(!items.length)throw {error:'none'};return {items,chefLevel:null}}
+let scanUnsure=0,scanSkip=0,scanPhoto=0;
+async function readBag(file){let D;try{D=await scanData()}catch(e){throw {error:'load'}}const img=await loadImg(file);let r=ppScan(img,D.refs,D.names,{scale:0.9,dsoft:45,digits:D.digits});
+ const live=r.cells.filter(c=>!c.cut);let photo=false;
+ if(!live.length||live.filter(c=>c.top[0][1]>60||!c.countOK).length/live.length>=0.6){
+  // looks like a photo of the screen: even out the light and colour, then read it at a size where circles are ~86px
+  photo=true;const po={scale:0.9,dsoft:45,digits:D.digits,cats:D.cats,photo:true,mthr:15,pthr:185};
+  let q=ppScan(img,D.refs,D.names,{...po,W:860});if(q.D0&&(q.D0<76||q.D0>98))q=ppScan(img,D.refs,D.names,{...po,W:Math.max(450,Math.min(1400,Math.round(860*86/q.D0)))});r=q;
+  const pl=r.cells.filter(c=>!c.cut);if(!pl.length||pl.filter(c=>c.top[0][1]>90).length/pl.length>=0.6)throw {error:'photo'}}
+ const ok=photo?(d,m)=>d<=76||(d<=90&&m>=12):(d,m)=>d<=71||(d<=92&&m>=9);
+ const items=[];let skip=0,unsure=0;for(const c of r.cells){if(c.cut)continue;const t0=c.top[0],t1=c.top[1]||[0,999];if(t0[0][0]==='!'||!ok(t0[1],t1[1]-t0[1])){skip++;continue}if(!c.countOK)unsure++;const ex=items.find(x=>x.name===c.top[0][0]&&x.stars===c.stars);if(ex)ex.count+=c.count;else items.push({name:c.top[0][0],count:c.count,stars:c.stars})}
+ scanSkip+=skip;scanUnsure+=unsure;if(photo)scanPhoto++;if(!items.length)throw {error:'none'};return {items,chefLevel:null}}
 const AI_PROMPT=`นี่คือภาพแคปหน้าจอจากเกม Petit Planet ที่แสดงวัตถุดิบในกระเป๋าหรือตู้เย็นของผู้เล่น ชื่อในภาพอาจเป็นภาษาไทยหรืออังกฤษ หรือมีแค่ไอคอน
 ระบุวัตถุดิบแต่ละชนิดที่เห็นให้เจาะจงที่สุด โดยใช้ชื่อไทยจากรายการนี้เท่านั้น (จัดกลุ่มตามประเภท):
 ${ING_PROMPT}
@@ -477,7 +566,7 @@ async function scan(file){
   }catch(e){console.warn(e);$('aist').textContent=ERR[e&&e.error]||ERR.bad_image}
   finally{busy=false;$('pick').disabled=false;aiUI()}
 }
-async function scanMany(files,append){files=[...files].filter(f=>f&&f.type&&f.type.startsWith('image/')).slice(0,10);if(!files.length||busy)return;if(!$('aim').open)$('aim').showModal();aiAppend=append;let done=0,lastErr='';const fails=[];$('aiprog').hidden=false;for(let i=0;i<files.length;i++){aiStep=files.length>1?`รูป ${i+1}/${files.length}: `:'';$('aibar').style.width=(i/files.length*100+4)+'%';aiOK=false;await scan(files[i]);if(!aiOK){fails.push(i+1);lastErr=$('aist').textContent;continue}done++;aiAppend=true}$('aibar').style.width='100%';setTimeout(()=>$('aiprog').hidden=true,400);aiStep='';const note=[scanSkip?`ข้าม ${scanSkip} ช่องที่ไม่ใช่วัตถุดิบ (เช่น แมลง)`:'',scanUnsure?`อ่านจำนวนไม่ชัด ${scanUnsure} ช่อง เช็คใน "แก้รายการวัตถุดิบ" ได้`:''].filter(Boolean).join(' · ');scanSkip=0;scanUnsure=0;const err=$('aist').textContent;if(done&&done===files.length&&!/ไม่เจอ/.test(err))$('aist').textContent=note;else if(fails.length&&files.length>1)$('aist').textContent=`อ่านได้ ${done} จาก ${files.length} รูป (รูปที่ ${fails.join(', ')} ไม่สำเร็จ: ${lastErr.replace(/^รูป \d+\/\d+: /,'')})`;renderPlan()}
+async function scanMany(files,append){files=[...files].filter(f=>f&&f.type&&f.type.startsWith('image/')).slice(0,10);if(!files.length||busy)return;if(!$('aim').open)$('aim').showModal();aiAppend=append;let done=0,lastErr='';const fails=[];$('aiprog').hidden=false;for(let i=0;i<files.length;i++){aiStep=files.length>1?`รูป ${i+1}/${files.length}: `:'';$('aibar').style.width=(i/files.length*100+4)+'%';aiOK=false;await scan(files[i]);if(!aiOK){fails.push(i+1);lastErr=$('aist').textContent;continue}done++;aiAppend=true}$('aibar').style.width='100%';setTimeout(()=>$('aiprog').hidden=true,400);aiStep='';const note=[scanPhoto?`อ่านจากรูปถ่ายจอ ${scanPhoto} รูป อาจพลาดได้ เช็คชื่อและจำนวนอีกครั้ง`:'',scanSkip?`ข้าม ${scanSkip} ช่องที่ไม่ใช่วัตถุดิบ (เช่น แมลง)`:'',scanUnsure?`อ่านจำนวนไม่ชัด ${scanUnsure} ช่อง เช็คใน "แก้รายการวัตถุดิบ" ได้`:''].filter(Boolean).join(' · ');scanSkip=0;scanUnsure=0;scanPhoto=0;const err=$('aist').textContent;if(done&&done===files.length&&!/ไม่เจอ/.test(err))$('aist').textContent=note;else if(fails.length&&files.length>1)$('aist').textContent=`อ่านได้ ${done} จาก ${files.length} รูป (รูปที่ ${fails.join(', ')} ไม่สำเร็จ: ${lastErr.replace(/^รูป \d+\/\d+: /,'')})`;renderPlan()}
 $('pick').addEventListener('click',()=>{$('shot').dataset.app=aiIt.length?'1':'';$('shot').click()});
 $('aiopen').addEventListener('click',()=>{$('aim').showModal();renderPlan()});$('aiclose').addEventListener('click',()=>$('aim').close());$('aidone').addEventListener('click',()=>{$('aim').close();if(aiIt.length&&chef){st.f.m=['0'];render();$('grid').scrollIntoView({behavior:'smooth',block:'start'})}});
 $('aim').addEventListener('click',e=>{if(e.target===$('aim'))$('aim').close()});
