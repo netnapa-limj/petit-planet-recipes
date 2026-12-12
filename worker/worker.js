@@ -8,7 +8,7 @@
 // KV binding (ไม่บังคับ แต่ควรมี เพื่อนับโควต้าต่อคน): ตั้งชื่อ binding ว่า USAGE
 
 const ITEMS = [
-  ["แอปเปิล","Apple"],["พลัม","Plum"],["สตรอว์เบอร์รี","Strawberry"],["แก้วมังกร","Dragon fruit"],["มะม่วง","Mango"],["มะเฟือง","Starfruit"],["สับปะรด","Pineapple"],["เสาวรส","Passion fruit"],["อะโวคาโด","Avocado"],["เมลอน","Melon"],["บลูเบอร์รี","Blueberry"],
+  ["แอปเปิล","Apple"],["พลัม","Plum"],["สตรอว์เบอร์รี","Strawberry"],["แก้วมังกร","Dragon fruit"],["มะม่วง","Mango"],["มะเฟือง","Starfruit"],["สับปะรด","Pineapple"],["เสาวรส","Passion fruit"],["อะโวคาโด","Avocado"],["เมลอน","Melon"],["บลูเบอร์รี","Blueberry"],["ผลกระบองเพชร","Cactus fruit"],
   ["มะเขือเทศ","Tomato"],["พริก","Chili pepper"],["แครอท","Carrot"],["มันฝรั่ง","Potato"],["ข้าวโพด","Corn"],["ฟักทอง","Pumpkin"],["กะหล่ำปลี","Cabbage"],["แตงกวา","Cucumber"],["มะเขือยาว","Eggplant"],["กระเทียม","Garlic"],["หน่อไม้","Bamboo shoot"],
   ["ข้าว","Rice"],["ข้าวสาลี","Wheat"],
   ["กุ้ง","Shrimp"],["กุ้งมังกร","Lobster"],["ปู","Crab"],["หอย","Shellfish / clam / oyster"],["หอยเม่น","Sea urchin"],
