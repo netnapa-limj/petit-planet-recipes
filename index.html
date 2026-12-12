@@ -5,7 +5,7 @@
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
-<script>try{const t=localStorage.getItem('pp-theme');if(t)document.documentElement.dataset.theme=t;document.documentElement.dataset.have=(localStorage.getItem('pp-have')||'C')}catch(e){document.documentElement.dataset.have='C'}</script>
+<script>try{const t=localStorage.getItem('pp-theme');if(t)document.documentElement.dataset.theme=t;document.documentElement.dataset.have='C'}catch(e){document.documentElement.dataset.have='C'}</script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f6ead6,#211812);--panel:light-dark(#fffaf0,#2e221a);--panel2:light-dark(#efdfc4,#3a2b20);
@@ -213,8 +213,8 @@ header{position:relative}
 <div class="side">
 <div class="sum"><div class="big"><div><b id="can0">0</b><span>เมนูที่ทำได้เลย</span></div></div>
 <div class="chef" id="chefw"><span>เลเวลเชฟของคุณ</span><div class="lvs" id="chef" role="group" aria-label="เลเวลเชฟ"><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="false">4</button><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="6" aria-pressed="false">6</button><button type="button" data-v="7" aria-pressed="false">7</button><button type="button" data-v="8" aria-pressed="false">8</button><button type="button" data-v="9" aria-pressed="false">9</button></div></div><p class="chefmsg" id="chefmsg" hidden>ในรูปไม่เห็นเลเวลเชฟ เลือกเลเวลก่อนนะ จะได้โชว์เฉพาะเมนูที่ทำได้จริง</p>
-<div class="acts"><button type="button" class="btn" id="showcan">ดูเมนูที่ทำได้</button><button type="button" class="btn ghost" id="clearp">ล้างตู้</button></div></div>
-<div class="ai" id="ai" hidden><h3>สแกนกระเป๋าจากรูปแคป</h3><p class="aidesc">แคปหน้ากระเป๋าในเกม แล้วเว็บจะบอกว่าควรทำเมนูไหนก่อน ถึงจะได้เงินมากสุด (ฟรี อ่านรูปในเครื่องคุณ ไม่ส่งรูปไปไหน)</p><button type="button" class="btn" id="aiopen">เปิดตัวสแกน</button><div class="aimini" id="aimini"></div></div>
+<div class="acts"><button type="button" class="btn" id="showcan">ดูเมนูที่ทำได้</button><button type="button" class="btn ghost" id="clearp">ล้างรายการ</button></div></div>
+<div class="ai" id="ai" hidden><h3>สแกนกระเป๋าจากรูปแคป</h3><p class="aidesc">แคปหน้ากระเป๋าในเกม แล้วเว็บจะบอกว่าควรทำเมนูไหนก่อน ถึงจะได้เงินมากสุด (ฟรี อ่านรูปในเครื่องคุณ ไม่ส่งรูปไปไหน)</p><button type="button" class="btn" id="aiopen">สแกนวัตถุดิบ</button><div class="aimini" id="aimini"></div></div>
 </div></div></div></section>
 
 <div class="tools"><div class="wrap">
@@ -229,7 +229,7 @@ header{position:relative}
 
 <main><div class="wrap">
 <div class="count"><span id="count"></span><span class="lg"><span class="ing R">หายาก</span>วัตถุดิบเกรดม่วง</span><span class="lg"><span class="ing S">ทอง</span>เกรดทอง (พืชราชา)</span></div>
-<div class="havesw" id="havesw">แสดงของที่มี/ไม่มีเป็น: <button type="button" data-h="A">เครื่องหมายถูก/ผิด</button><button type="button" data-h="C">สีเขียว/ชมพู</button></div><div class="grid" id="grid"></div>
+<div class="grid" id="grid"></div>
 </div></main>
 
 <section class="more"><div class="wrap cols">
@@ -650,8 +650,6 @@ render();
 (()=>{const r=document.documentElement,b=document.getElementById('themebtn');
 const cur=()=>r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 b.addEventListener('click',()=>{const n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('pp-theme',n)}catch(e){}});})();
-(()=>{const r=document.documentElement,w=document.getElementById('havesw');const s=()=>w.querySelectorAll('button').forEach(x=>x.classList.toggle('a',x.dataset.h===r.dataset.have));s();
-w.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;r.dataset.have=x.dataset.h;try{localStorage.setItem('pp-have',x.dataset.h)}catch(e){}s()});})();
 </script>
 
 </body></html>
