@@ -286,7 +286,7 @@ const hasPan=()=>Object.keys(pan).length>0;
 G.push({k:'m',h:'จากวัตถุดิบที่มี',o:[['0','ทำได้เลย']],f:r=>hasPan()?String(Math.min(miss(r),2)):'x'});
 function renderPan(){
   try{localStorage.setItem('pp-pantry2',JSON.stringify(pan))}catch(e){}
-  $('pbox').innerHTML=IT.map(([h,,items])=>`<div class="pg"><h3>${h}</h3><div class="opts">${items.map(([n])=>{const on=!!pan[n];return `<button type="button" class="it${on?' on':''}" data-n="${n}" aria-pressed="${on}">${on?'✓ ':''}${n}${on&&grs(n).length>1?`<span class="gps">${grs(n).map(g=>`<i class="gp g${g}${has(n,g)?' y':''}" data-g="${g}" title="แตะเพื่อเลือก/เอาออก">${GN2[g]}</i>`).join('')}</span>`:''}</button>`}).join('')}</div></div>`).join('');
+  $('pbox').innerHTML=IT.map(([h,,items])=>`<div class="pg"><h3>${h}</h3><div class="opts">${items.map(([n])=>{const on=!!pan[n];return `<button type="button" class="it${on?' on':''}" data-n="${n}" aria-pressed="${on}">${n}${on&&grs(n).length>1?`<span class="gps">${grs(n).map(g=>`<i class="gp g${g}${has(n,g)?' y':''}" data-g="${g}" title="แตะเพื่อเลือก/เอาออก">${GN2[g]}</i>`).join('')}</span>`:''}</button>`}).join('')}</div></div>`).join('');
   const c0=R.filter(r=>hasPan()&&miss(r)===0).length,c1=R.filter(r=>hasPan()&&miss(r)===1).length;
   $('can0').textContent=c0;const needChef=aiIt.length>0&&!chef;$('chefmsg').hidden=!needChef;$('chefw').classList.toggle('need',needChef);document.querySelectorAll('#chef button,#chef2 button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===chef)));$('showcan').disabled=!c0||needChef;renderPlan();$('showcan').textContent=needChef?'เลือกเลเวลเชฟก่อน':'ดูเมนูที่ทำได้';$('clearp').disabled=!hasPan();
 }
