@@ -88,7 +88,7 @@ button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 .it{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:999px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px;white-space:nowrap}
 .it:hover{border-color:var(--caramel)}
 .it em{font-style:normal;font-size:11.5px;padding:3px 8px;border-radius:999px;background:#00000026;margin-inline-end:-6px}.it em.gr:hover{background:#00000045}
-.it.on{background:var(--panel);border-color:var(--caramel);color:var(--ink);padding-inline-end:5px;font-weight:600}.gps{display:inline-flex;gap:3px;margin-inline-start:4px}.gp{font-style:normal;font-weight:500;font-size:11.5px;padding:4px 8px;border-radius:999px;border:1.5px dashed var(--line);color:var(--mute);background:transparent}.gp:hover{border-style:solid}.gp.y{border-style:solid;color:var(--panel)}.gp.g1.y{background:var(--caramel);border-color:var(--caramel);color:var(--oncar)}.gp.g2.y{background:var(--r);border-color:var(--r)}.gp.g3.y{background:var(--s);border-color:var(--s)}
+.it .pic{width:24px;height:24px;margin-inline-start:-6px;object-fit:contain;flex:none}.it.on{background:var(--panel);border-color:var(--caramel);color:var(--ink);padding-inline-end:5px;font-weight:600}.gps{display:inline-flex;gap:3px;margin-inline-start:4px}.gp{font-style:normal;font-weight:500;font-size:11.5px;padding:4px 8px;border-radius:999px;border:1.5px dashed var(--line);color:var(--mute);background:transparent}.gp:hover{border-style:solid}.gp.y{border-style:solid;color:var(--panel)}.gp.g1.y{background:var(--caramel);border-color:var(--caramel);color:var(--oncar)}.gp.g2.y{background:var(--r);border-color:var(--r)}.gp.g3.y{background:var(--s);border-color:var(--s)}
 .it.g2{background:var(--r);border-color:var(--r);color:var(--panel)}
 .it.g3{background:var(--s);border-color:var(--s);color:var(--panel)}
 .side{display:grid;gap:12px}
@@ -272,7 +272,7 @@ const ING_PROMPT=Object.entries(ING.reduce((o,i)=>((o[i[2]]=o[i[2]]||[]).push(i[
 let pan={};try{pan=JSON.parse(localStorage.getItem('pp-pantry2')||'null');if(!pan){pan={};const o=JSON.parse(localStorage.getItem('pp-pantry')||'{}')||{};for(const k in o)if(o[k]>=1&&o[k]<=3)pan[k]=1<<(o[k]-1)}}catch(e){pan={}}
 delete pan['แซลมอน'];const GA={};
 const has=(n,g)=>!!(pan[n]&(1<<(g-1)));const gOK=(s,g)=>s.g===1||g===s.g;
-const GN2=['','ธรรมดา','ม่วง','ทอง'];
+const GN2=['','ธรรมดา','ม่วง','ทอง'];const PI={"แอปเปิล":"apple","พลัม":"plum","สตรอว์เบอร์รี":"strawberry","แก้วมังกร":"dragon-fruit","มะม่วง":"mango","สับปะรด":"pineapple","เสาวรส":"passion-fruit","อะโวคาโด":"avocado","เมลอน":"melon","บลูเบอร์รี":"blueberry","ผลกระบองเพชร":"cactus-fruit","มะเขือเทศ":"tomato","พริก":"chili-pepper","แครอท":"carrot","มันฝรั่ง":"potato","ข้าวโพด":"corn","กะหล่ำปลี":"cabbage","แตงกวา":"cucumber","มะเขือยาว":"eggplant","หน่อไม้":"bamboo-shoot","กระเทียม":"garlic","ข้าว":"rice","ข้าวสาลี":"wheat","กุ้ง":"shrimp","กุ้งมังกร":"lobster","ปู":"crab","หอย":"shellfish","หอยเม่น":"sea-urchin","อาหารทะเลอื่นๆ":"starfish","ปลาทะเล":"sea-fish","ปลาน้ำจืด":"freshwater-fish","นม":"milk","ไข่":"egg","เนื้อ":"meat","เห็ด":"mushroom","ดอกไม้":"flower"};const pic=n=>PI[n]?`<img class="pic" src="img/pan/${PI[n]}.webp" alt="" width="24" height="24" loading="lazy">`:'';
 const slots=r=>r.ing.split('+').map(x=>{const g=x.endsWith('!!')?3:x.endsWith('!')?2:1;const n=x.replace(/!+$/,'');return {n,g,alts:n.split('/').map(a=>a.replace('สี','')),any:n==='อะไรก็ได้'}});
 R.forEach(r=>r.sl=slots(r));
 ING.forEach(i=>(GA[i[2]]=GA[i[2]]||new Set()).add(i[3]));const grs=n=>[...(GA[n]||[1])].sort();
@@ -286,7 +286,7 @@ const hasPan=()=>Object.keys(pan).length>0;
 G.push({k:'m',h:'จากวัตถุดิบที่มี',o:[['0','ทำได้เลย']],f:r=>hasPan()?String(Math.min(miss(r),2)):'x'});
 function renderPan(){
   try{localStorage.setItem('pp-pantry2',JSON.stringify(pan))}catch(e){}
-  $('pbox').innerHTML=IT.map(([h,,items])=>`<div class="pg"><h3>${h}</h3><div class="opts">${items.map(([n])=>{const on=!!pan[n];return `<button type="button" class="it${on?' on':''}" data-n="${n}" aria-pressed="${on}">${n}${on&&grs(n).length>1?`<span class="gps">${grs(n).map(g=>`<i class="gp g${g}${has(n,g)?' y':''}" data-g="${g}" title="แตะเพื่อเลือก/เอาออก">${GN2[g]}</i>`).join('')}</span>`:''}</button>`}).join('')}</div></div>`).join('');
+  $('pbox').innerHTML=IT.map(([h,,items])=>`<div class="pg"><h3>${h}</h3><div class="opts">${items.map(([n])=>{const on=!!pan[n];return `<button type="button" class="it${on?' on':''}" data-n="${n}" aria-pressed="${on}">${pic(n)}${n}${on&&grs(n).length>1?`<span class="gps">${grs(n).map(g=>`<i class="gp g${g}${has(n,g)?' y':''}" data-g="${g}" title="แตะเพื่อเลือก/เอาออก">${GN2[g]}</i>`).join('')}</span>`:''}</button>`}).join('')}</div></div>`).join('');
   const c0=R.filter(r=>hasPan()&&miss(r)===0).length,c1=R.filter(r=>hasPan()&&miss(r)===1).length;
   $('can0').textContent=c0;const needChef=aiIt.length>0&&!chef;$('chefmsg').hidden=!needChef;$('chefw').classList.toggle('need',needChef);document.querySelectorAll('#chef button,#chef2 button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===chef)));$('showcan').disabled=!c0||needChef;renderPlan();$('showcan').textContent=needChef?'เลือกเลเวลเชฟก่อน':'ดูเมนูที่ทำได้';$('clearp').disabled=!hasPan();
 }
