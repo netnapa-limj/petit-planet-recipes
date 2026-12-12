@@ -229,7 +229,7 @@ header{position:relative}
 
 <main><div class="wrap">
 <div class="count"><span id="count"></span><span class="lg"><span class="ing R">หายาก</span>วัตถุดิบเกรดม่วง</span><span class="lg"><span class="ing S">ทอง</span>เกรดทอง (พืชราชา)</span></div>
-<div class="grid" id="grid"></div>
+<div class="havesw" id="havesw">แสดงของที่มี/ไม่มีเป็น: <button type="button" data-h="A">เครื่องหมายถูก/ผิด</button><button type="button" data-h="C">สีเขียว/ชมพู</button></div><div class="grid" id="grid"></div>
 </div></main>
 
 <section class="more"><div class="wrap cols">
@@ -650,6 +650,8 @@ render();
 (()=>{const r=document.documentElement,b=document.getElementById('themebtn');
 const cur=()=>r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 b.addEventListener('click',()=>{const n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('pp-theme',n)}catch(e){}});})();
+(()=>{const r=document.documentElement,w=document.getElementById('havesw');const s=()=>w.querySelectorAll('button').forEach(x=>x.classList.toggle('a',x.dataset.h===r.dataset.have));s();
+w.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;r.dataset.have=x.dataset.h;try{localStorage.setItem('pp-have',x.dataset.h)}catch(e){}s()});})();
 </script>
 
 </body></html>
