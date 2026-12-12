@@ -191,6 +191,12 @@ header{position:relative}
 :root[data-have=C] .ing.miss{background:light-dark(#f7ddd3,#47251d);color:light-dark(#a3391f,#f2a48c);outline:none}
 :root[data-have=C] .ing.R::after,:root[data-have=C] .ing.S::after,:root[data-have=A] .ing.miss.R::after,:root[data-have=A] .ing.miss.S::after{content:'';width:8px;height:8px;border-radius:50%;flex:none;background:var(--d2)}
 :root[data-have=C] .ing.S::after,:root[data-have=A] .ing.miss.S::after{background:var(--d3)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:20px;height:20px;flex:none;margin:0;border:2px solid var(--caramel);border-radius:6px;background:var(--panel);display:inline-grid;place-items:center;cursor:pointer;vertical-align:-4px;transition:background .15s}
+input[type=checkbox]::before{content:'';width:12px;height:12px;background:var(--oncar);transform:scale(0);transition:transform .12s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
+input[type=checkbox]:checked{background:var(--caramel)}
+input[type=checkbox]:checked::before{transform:scale(1)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--caramel);outline-offset:2px}
+label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .havesw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin:0 0 12px}
 .havesw button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer}
 .havesw button.a{background:var(--caramel);color:var(--oncar);border-color:var(--caramel)}
