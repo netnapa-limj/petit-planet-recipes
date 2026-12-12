@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สูตรอาหาร Petit Planet</title>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6ead6,#211812);--panel:light-dark(#fffaf0,#2e221a);--panel2:light-dark(#efdfc4,#3a2b20);
+--ink:light-dark(#4a3122,#f5e8d4);--mute:light-dark(#8a6a52,#c4a98e);--line:light-dark(#e2cba8,#4d3a2c);
+--brown:light-dark(#7b4f32,#4a3020);--brownink:light-dark(#fff4e2,#f8e7cf);--caramel:light-dark(#c8782f,#e6a160);--oncar:light-dark(#fff,#2a170b);
+--plate:light-dark(#f3e3c7,#46342a);--r:light-dark(#7a4fc4,#c8aef5);--rbg:light-dark(#efe4fb,#3b2f4c);--s:light-dark(#9a6a00,#ffd36b);--sbg:light-dark(#fbefc8,#4a3b17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mitr,"Noto Sans Thai",sans-serif;font-weight:500;line-height:1.15;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{background:var(--brown);color:var(--brownink);padding-block:clamp(22px,4vw,44px);border-bottom:6px solid var(--caramel)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(18px,4vw,44px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+header h1{font-size:clamp(30px,4.6vw,48px);font-weight:600}
+header p{margin:.6em 0 0;max-width:56ch;opacity:.92}
+.credit{font-size:13.5px;margin-top:14px!important}.credit a{color:inherit;font-weight:600}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.kpi{background:#ffffff1a;border:1px solid #ffffff2e;border-radius:16px;padding:8px 14px}
+.kpi b{display:block;font:500 26px/1.1 Mitr,sans-serif;color:var(--brownink)}
+.kpi span{font-size:13px;opacity:.85}
+.top{background:var(--panel);color:var(--ink);border-radius:22px;padding:16px;border:3px solid var(--caramel);box-shadow:0 8px 0 #0000002a}
+.top h2{font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.top h2 small{font:400 13px "Noto Sans Thai",sans-serif;color:var(--mute)}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px}
+@media(max-width:520px){.bars{grid-template-columns:minmax(0,1fr)}}
+.bar{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 8px;align-items:center;font-size:13.5px;padding:3px 0;background:none;border:0;text-align:start;color:inherit;cursor:pointer;border-radius:8px}
+.bar:hover .n{text-decoration:underline}
+.bar img{width:30px;height:30px;object-fit:contain;grid-row:span 2}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar b{font:500 15px Mitr,sans-serif;color:var(--caramel)}
+.bar .t{grid-column:2/4;height:6px;border-radius:3px;background:var(--panel2)}
+.bar .t i{display:block;height:100%;border-radius:3px;background:var(--caramel)}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding-block:12px;box-shadow:0 6px 12px -10px #0005}
+.bar1{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+.search{flex:1 1 260px;position:relative}
+.search svg{position:absolute;inset-inline-start:16px;top:14px;width:20px;height:20px;fill:var(--mute)}
+.search input{width:100%;min-height:48px;border-radius:999px;border:2px solid var(--line);background:var(--panel);padding:0 48px 0 46px}
+.search input::placeholder{color:var(--mute)}
+.search input:focus{border-color:var(--caramel);outline:none}
+.search button{position:absolute;inset-inline-end:5px;top:5px;width:38px;height:38px;border-radius:50%;border:0;background:var(--panel2);cursor:pointer;display:none}
+.search.has button{display:block}
+.sortg{display:flex;align-items:center;gap:2px;min-height:48px;padding:4px;border-radius:999px;border:2px solid var(--line);background:var(--panel);overflow-x:auto;scrollbar-width:none}
+.sortg span{font-size:14px;color:var(--mute);padding:0 8px 0 10px;white-space:nowrap}
+.sortg button{flex:none;min-height:38px;padding:0 13px;border-radius:999px;border:0;background:none;cursor:pointer;font-family:Mitr,sans-serif;white-space:nowrap}
+.sortg button:hover{background:var(--panel2)}
+.sortg button[aria-pressed=true]{background:var(--caramel);color:var(--oncar)}
+.fbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:2px solid var(--caramel);background:var(--caramel);color:var(--oncar);font-family:Mitr,sans-serif;cursor:pointer}
+.fbtn svg{width:18px;height:18px;fill:currentColor}.fbtn .chev{fill:none;transition:transform .2s}.fbtn[aria-expanded=true] .chev{transform:rotate(180deg)}
+.fbtn[aria-expanded=false]{background:var(--panel);color:var(--ink)}
+.fbtn span:not(:empty){background:var(--oncar);color:var(--caramel);border-radius:999px;font-size:13px;padding:0 8px;min-width:22px;text-align:center}
+.fbtn[aria-expanded=false] span:not(:empty){background:var(--caramel);color:var(--oncar)}
+.fpanel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 20px;margin-top:10px;padding:12px 14px;max-height:min(60vh,520px);overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:20px}
+.fpanel[hidden]{display:none}
+.fdone{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;align-items:center;border-top:1.5px dashed var(--line);padding-top:10px;font-size:14px;color:var(--mute)}
+.fdone .btn{min-height:40px}
+.fg h3{font-size:14px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline}
+.fg h3 button{border:0;background:none;color:var(--caramel);font-size:13px;cursor:pointer;padding:4px;font-family:"Noto Sans Thai",sans-serif}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border-radius:999px;border:2px solid var(--line);background:var(--bg);cursor:pointer;white-space:nowrap;font-size:14px}
+.opt small{font-size:12px;color:var(--mute)}
+.opt.lv{min-width:44px;justify-content:center;padding:0 10px;font-family:Mitr,sans-serif}
+.opt[aria-pressed=true]{background:var(--caramel);border-color:var(--caramel);color:var(--oncar)}
+.opt[aria-pressed=true] small{color:var(--oncar);opacity:.85}
+.opt:hover{border-color:var(--caramel)}
+.active{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.active:empty{display:none}
+.tag{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 6px 0 12px;border-radius:999px;background:var(--panel2);border:0;cursor:pointer;font-size:14px}
+.tag i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px}
+.reset{border:0;background:none;color:var(--caramel);text-decoration:underline;cursor:pointer;min-height:34px;padding:0 6px;font-size:14px}
+:focus-visible{outline:3px solid var(--caramel);outline-offset:2px}
+.pantry{padding-block:clamp(22px,3vw,36px);border-bottom:2px solid var(--line)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.pantry h2{font-size:clamp(24px,3vw,32px);font-weight:600}
+.pantry .sub{color:var(--mute);margin:.3em 0 14px;font-size:15px}
+.pbox{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:14px}
+.pg h3{font-size:14.5px;margin-bottom:6px;color:var(--mute);font-weight:500}
+.it{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:999px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px;white-space:nowrap}
+.it:hover{border-color:var(--caramel)}
+.it em{font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:999px;background:#0000001f}
+.it.g1{background:var(--caramel);border-color:var(--caramel);color:var(--oncar)}
+.it.g2{background:var(--r);border-color:var(--r);color:var(--panel)}
+.it.g3{background:var(--s);border-color:var(--s);color:var(--panel)}
+.side{display:grid;gap:12px}
+.sum{background:var(--brown);color:var(--brownink);border-radius:22px;padding:18px}
+.sum .big{display:flex;gap:18px;flex-wrap:wrap}
+.sum b{display:block;font:500 40px/1 Mitr,sans-serif}
+.sum span{font-size:14px;opacity:.9}
+.sum .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--caramel);background:var(--caramel);color:var(--oncar);font-family:Mitr,sans-serif;cursor:pointer}
+.btn.ghost{background:none;color:inherit;border-color:currentColor;opacity:.9}
+.btn:disabled{opacity:.5;cursor:default}
+.ai{background:var(--panel);border:2px dashed var(--caramel);border-radius:22px;padding:16px}
+.ai h3{font-size:17px;margin-bottom:4px}
+.ai p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.ai .st2{font-size:14px;margin-top:10px;white-space:pre-line}
+.ai[hidden],#aiok[hidden],.codef[hidden]{display:none}
+.codef{display:flex;gap:8px;flex-wrap:wrap}.codef input{flex:1 1 160px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;color:var(--ink)}
+.who{font-size:13.5px;color:var(--mute);margin-top:8px}.who button{border:0;background:none;color:var(--caramel);text-decoration:underline;cursor:pointer;font-size:13.5px;padding:4px}
+.ing.ok{outline:2px solid var(--caramel);outline-offset:-2px}
+.ing.miss{background:none;outline:2px dashed var(--mute);outline-offset:-2px;color:var(--mute)}
+.pill.can{background:var(--caramel);color:var(--oncar)}
+.pill.need{background:none;border:1.5px dashed var(--caramel)}
+main{padding-block:16px 40px}
+.count{font-size:14px;color:var(--mute);margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.lg{display:inline-flex;gap:6px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.c{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 0 var(--line)}
+.c.hi{border-color:var(--caramel);box-shadow:0 4px 0 var(--caramel)}
+.c .hd{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center}
+.c img{width:76px;height:76px;object-fit:contain;background:var(--plate);border-radius:50%;padding:6px}
+.c h3{font-size:17.5px;padding-inline-end:4.5em}
+.meta{font-size:13px;color:var(--mute);margin-top:2px}
+.price{position:absolute;top:12px;inset-inline-end:12px;background:var(--caramel);color:var(--oncar);border-radius:14px;padding:4px 10px;text-align:center;line-height:1.1}
+.price b{display:block;font:500 20px Mitr,sans-serif}
+.price small{font-size:11.5px;opacity:.9}
+.price.no{background:var(--panel2);color:var(--mute);font-size:12px;padding:6px 9px}
+.rank{position:absolute;top:-10px;inset-inline-start:-6px;background:var(--brown);color:var(--brownink);font:500 13px Mitr,sans-serif;border-radius:999px;padding:2px 10px}
+.st{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;padding:3px 10px;border-radius:999px;background:var(--panel2)}
+.pill svg{width:14px;height:14px;fill:currentColor}
+.pill.buff{background:none;border:1.5px solid var(--line)}
+.ings{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding-top:10px;border-top:1.5px dashed var(--line)}
+.ing{font-size:13.5px;padding:2px 10px;border-radius:999px;background:var(--plate)}
+.ing.R{background:var(--rbg);color:var(--r)}
+.ing.S{background:var(--sbg);color:var(--s)}
+.plus{color:var(--mute);font-size:13px}
+.empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--mute)}
+.more{background:var(--brown);color:var(--brownink);padding-block:clamp(26px,4vw,48px)}
+.more .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px}
+@media(max-width:760px){.more .cols{grid-template-columns:minmax(0,1fr)}}
+.more h2{font-size:22px;margin-bottom:10px}
+.more p{margin:.3em 0 12px;opacity:.9}
+.raw{display:flex;gap:8px;flex-wrap:wrap}
+.raw span,.mf div{background:#ffffff1a;border:1px solid #ffffff2e;border-radius:14px;padding:6px 12px}
+.raw b{font-family:Mitr,sans-serif;font-weight:500}
+.mf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mf div{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.mf img{width:40px;height:40px;object-fit:contain}
+footer{font-size:13px;color:var(--mute);padding-block:20px 32px}
+footer a{color:inherit}
+@media(max-width:600px){.tools{position:static}.search{flex-basis:100%}.sortg{flex:1}.bars:not(.all) .bar:nth-child(n+7){display:none}}@media(min-width:601px){.morebtn{display:none!important}}
+.morebtn{display:block;margin:8px auto 0;min-height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);cursor:pointer}
+html{scroll-padding-top:20px}@media(min-width:601px){html{scroll-padding-top:150px}}
+</style></head><body>
+<header><div class="wrap hero">
+<div>
+<h1>สมุดสูตรอาหาร Petit Planet</h1>
+<p>สูตรทุกเมนูจากเครื่องปั่น หม้อ และเตาอบ ดูวัตถุดิบ พลังงาน และบัพได้ในการ์ดเดียว ราคาขายจดจากในเกมโดย amoshades และผองเพื่อน</p>
+<div class="kpis" id="kpis"></div>
+<p class="credit">รูปอาหารและชื่อเมนูภาษาไทยจาก <a href="https://gameta.gg/petit-planet/th/recipes/">gameta.gg</a> ขอบคุณครับ · เว็บแฟนเมดสำหรับเพื่อนในกลุ่ม</p>
+</div>
+<div class="top"><h2>ขายได้แพงสุด <small>Dough · จดตอนเลเวล 5–6</small></h2><div class="bars" id="bars"></div><button type="button" class="morebtn" id="more">ดูทั้ง 16 เมนู</button></div>
+</div></header>
+
+<section class="pantry" id="pantry"><div class="wrap">
+<h2>มีวัตถุดิบอะไรบ้าง? ดูว่าทำเมนูไหนได้</h2>
+<p class="sub">แตะวัตถุดิบที่มีในกระเป๋า แตะซ้ำเพื่อเปลี่ยนเกรด: ธรรมดา → หายาก → ทอง → เอาออก (ถือว่ามีหลายชิ้น)</p>
+<div class="pgrid">
+<div class="pbox" id="pbox"></div>
+<div class="side">
+<div class="sum"><div class="big"><div><b id="can0">0</b><span>เมนูที่ทำได้เลย</span></div><div><b id="can1">0</b><span>ขาดอีกอย่างเดียว</span></div></div>
+<div class="acts"><button type="button" class="btn" id="showcan">ดูเมนูที่ทำได้</button><button type="button" class="btn ghost" id="clearp">ล้างตู้</button></div></div>
+<div class="ai" id="ai" hidden><h3>ให้ AI อ่านจากรูปแคป</h3><p>แคปหน้ากระเป๋าหรือตู้เย็นในเกม แล้วเลือกรูป หรือกด Ctrl+V วางรูปในหน้านี้ ระบบจะติ๊กวัตถุดิบให้อัตโนมัติ (ใช้ได้เฉพาะเพื่อนที่มีรหัส)</p>
+<form id="codef" class="codef"><input id="code" placeholder="ใส่รหัสที่ได้รับ" autocomplete="off" aria-label="รหัส"><button type="submit" class="btn">ยืนยัน</button></form>
+<div id="aiok" hidden><input type="file" id="shot" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="btn" id="pick">เลือกรูปแคป</button><div class="who" id="who"></div></div>
+<div class="st2" id="aist" aria-live="polite"></div></div>
+</div></div></div></section>
+
+<div class="tools"><div class="wrap">
+<div class="bar1">
+<div class="search" id="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 1 0 4.2 12.6l5.1 5.1 1.4-1.4-5.1-5.1A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg><input id="q" type="search" placeholder="ค้นหาเมนูหรือวัตถุดิบ เช่น กุ้ง, หอยเม่น" aria-label="ค้นหา" autocomplete="off"><button type="button" id="clr" aria-label="ล้างคำค้น">✕</button></div>
+<div class="sortg" id="sort" role="group" aria-label="เรียงตาม"><span>เรียง</span><button type="button" data-v="price">ราคา</button><button type="button" data-v="energy">พลังงาน</button><button type="button" data-v="lv">เลเวล</button><button type="button" data-v="name">ชื่อ</button></div>
+<button type="button" class="fbtn" id="ftog" aria-expanded="true" aria-controls="fpanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>ตัวกรอง<span id="fcount"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+</div>
+<div class="fpanel" id="fpanel"></div>
+<div class="active" id="active"></div>
+</div></div>
+
+<main><div class="wrap">
+<div class="count"><span id="count"></span><span class="lg"><span class="ing R">หายาก</span>วัตถุดิบเกรดม่วง</span><span class="lg"><span class="ing S">ทอง</span>เกรดทอง (พืชราชา)</span></div>
+<div class="grid" id="grid"></div>
+</div></main>
+
+<section class="more"><div class="wrap cols">
+<div><h2>ราคาของดิบที่จดไว้</h2>
+<div class="raw"><span>หอยเม่น <b>24</b></span><span>กุ้งมังกร <b>29</b></span></div>
+<p>ทำเป็นซุปหอยเม่นและกุ้งมังกรขายได้ 58 มากกว่าขายดิบรวมกัน (53)</p></div>
+<div><h2>งานฉลองสุดอัศจรรย์</h2>
+<p>ไม่มีสูตร สุ่มได้ตอนทำอาหารประเภทนั้น พลังงาน +180 ทุกเมนู</p>
+<div class="mf" id="mf"></div></div>
+</div></section>
+
+<footer><div class="wrap">
+เครดิต: รูปอาหารและชื่อเมนูภาษาไทยทั้งหมดจาก <a href="https://gameta.gg/petit-planet/th/recipes/">gameta.gg</a> (Petit Planet database) · สูตร พลังงาน บัพ และราคาขาย: ข้อมูลจาก amoshades และผองเพื่อน ราคาอาจขึ้นตามความชำนาญสูตร · เลเวลสูตรจาก online-station.net (บางเมนูยังไม่ทราบ)
+</div></footer>
+
+<script>
+{
+const D={"r":[["dazzling-juice","น้ำผลไม้ระยิบระยับ","เครื่องดื่ม","b","ผลไม้+ผลไม้",30,"",3,null],["veggie-rice-yogurt","โยเกิร์ตข้าวผัก","เครื่องดื่ม","b","ข้าว+ผัก",35,"",3,null],["fruit-and-veggie-juice","น้ำผักและผลไม้","เครื่องดื่ม","b","ผลไม้+ผัก",35,"",3,null],["hexian-fruity-rice-drink","น้ำข้าวผลไม้เหอเซี่ย","เครื่องดื่ม","b","ข้าว+แอปเปิล+พลัม",35,"",3,null],["hexian-rice-and-wheat-milk","นมข้าวและข้าวสาลีเหอเซี่ย","เครื่องดื่ม","b","ข้าว+ข้าวสาลี+นม",45,"",5,null],["vibrant-veggie-juice","น้ำผักรวมสีรุ้ง","เครื่องดื่ม","b","ผลไม้สีแดง+ผักสีเขียว+ผักสีเหลือง",50,"",5,null],["cloud-froth-wheat-milk","นมข้าวโอ๊ตฟองนุ่ม","เครื่องดื่ม","b","นม+ธัญพืช!",50,"Till",4,null],["fruity-wheat-milk","นมข้าวสาลีกลิ่นผลไม้","เครื่องดื่ม","b","ผลไม้!+นม+ข้าวสาลี",60,"",5,null],["prime-veggie-wheat-blend","เครื่องดื่มธัญพืชผสมผัก","เครื่องดื่ม","b","ข้าวสาลี+ผัก",70,"Garden",5,null],["tidal-wave-yogurt","โยเกิร์ตกระแสน้ำ","เครื่องดื่ม","b","ผลไม้+หอย",70,"",0,null],["taffean-fruit-blend","ถ้วยผลไม้ทัฟเฟ่","เครื่องดื่ม","b","มะเฟือง+อะโวคาโด+มะม่วง",70,"",6,null],["homestyle-blend","เครื่องดื่มรวมมิตรโฮมเมด","เครื่องดื่ม","b","อะไรก็ได้",35,"",3,null],["rare-blend","เครื่องดื่มรวมมิตรหายาก","เครื่องดื่ม","b","อะไรก็ได้!",70,"Gather",3,null],["dreamy-blend","เครื่องดื่มรวมมิตรชวนฝัน","เครื่องดื่ม","b","อะไรก็ได้!!",160,"Garden",3,null],["aromatic-fruit-tea","ชาผลไม้รวมหอมกรุ่น","เครื่องดื่ม","p","ผลไม้+ผลไม้",30,"",1,null],["blissful-floral-and-fruit-tea","ชาหอมละมุน","เครื่องดื่ม","p","ผลไม้+ดอกไม้",30,"",1,null],["mushroom-soup","ซุปเห็ด","ซุป","p","เห็ด+เห็ด",30,"",1,null],["steamed-eggs-with-meat-patty","ไข่อบพายเนื้อ","ซุป","p","ไข่+เนื้อ",35,"",4,null],["chromabloom-melon-tea","ชาเมลอนบานสะพรั่ง","เครื่องดื่ม","p","เมลอน+ดอกไม้",35,"",0,null],["waffle-fruit-tea","ชาผลไม้วาฟเฟิล","เครื่องดื่ม","p","ผลไม้+ข้าวสาลี",35,"",0,null],["foragers-salad","สลัดพืชผลธรรมชาติ","เมนูระดับง่าย","p","เห็ด+ผัก/ผลไม้",35,"",1,null],["spring-noodle-soup","บะหมี่ซุปฤดูใบไม้ผลิ","เมนูระดับง่าย","p","ข้าวสาลี+ข้าวสาลี",40,"",3,null],["tomato-lobster-bisque","ซุปกุ้งมังกรมะเขือเทศ","ซุป","p","มะเขือเทศ+กุ้งมังกร",40,"Garden",3,53],["veggie-soba","โซบะผัก","เมนูระดับง่าย","p","ข้าวสาลี+ผัก",40,"",3,null],["full-sail-shrimp-and-fish-soup","ซุปปลาและกุ้งเลิศรส","ซุป","p","กุ้ง+ปลาทะเล",40,"",2,null],["grain-porridge","โจ๊กธัญพืช","เมนูระดับง่าย","p","ธัญพืช+ธัญพืช",40,"Gather",2,null],["country-style-congee","โจ๊กสไตล์พื้นบ้าน","เมนูระดับง่าย","p","ผัก+ธัญพืช",40,"",3,null],["mushroom-and-fish-broth","ซุปปลาและเห็ด","ซุป","p","เห็ด+ปลา",40,"",2,null],["sea-urchin-lobster-bisque","ซุปหอยเม่นและกุ้งมังกร","ซุป","p","กุ้งมังกร+หอยเม่น",40,"",2,58],["veggie-stir-fry","ผัดผัก","ผัด","p","ผัก+ผัก",40,"Garden",3,null],["catch-of-the-day-soup","ซุปปลาตามฤดูกาล","ซุป","p","ปลา+ปลา",40,"",1,null],["seafood-congee","โจ๊กทะเล","เมนูระดับง่าย","p","อาหารทะเล+ธัญพืช",45,"",2,null],["shellfish-congee","โจ๊กหอย","เมนูระดับง่าย","p","หอย+ธัญพืช",45,"",3,null],["steamed-seafood","ซีฟู้ดอบ","สตูว์","p","อาหารทะเล+อาหารทะเล",45,"",2,48],["tomato-braised-fish","ปลาในซุปมะเขือเทศ","ผัด","p","มะเขือเทศ+ปลาน้ำจืด",45,"",2,null],["crab-and-clam-stir-fry","ผัดปูและหอย","ผัด","p","ปู+หอย",45,"",2,55],["homestyle-claypot-medley","สตูว์หม้อดินรวมมิตรโฮมเมด","สตูว์","p","ผัก/เนื้อ+ผัก/เนื้อ",45,"",0,null],["fruity-seafood-laksa","ลักซาซีฟู้ดอวลผลไม้","ผัด","p","อาหารทะเล+ผลไม้",45,"",2,null],["carrot-and-meat-stew","สตูว์แครอทเนื้อตุ๋น","สตูว์","p","เนื้อ+แครอท",50,"Gather",4,null],["four-seasons-soup","ซุปสี่ฤดู","ซุป","p","ผัก+ผลไม้!",50,"Till",4,null],["field-and-orchard-salad","สลัดผักและผลไม้","เมนูซิกเนเจอร์","p","ผลไม้เหลือง+ผลไม้เขียว+ผลไม้แดง",60,"",7,null],["chilled-fruit-noodles","บะหมี่ผลไม้สดชื่น","เมนูระดับง่าย","p","ผลไม้+ข้าวสาลี!",60,"Garden",4,null],["rare-claypot-medley","สตูว์หม้อดินรวมมิตรหายาก","สตูว์","p","ผัก/เนื้อ!+ผัก/เนื้อ",70,"Fish",0,74],["dreamy-claypot-medley","สตูว์หม้อดินรวมมิตรชวนฝัน","สตูว์","p","ผัก/เนื้อ!!+ผัก/เนื้อ",70,"Catch",0,null],["bamboo-apple-slushie","แอปเปิลปั่นอวลกลิ่นไผ่","ของหวาน","p","หน่อไม้+ผลไม้!",70,"Gather",0,null],["floral-melon-pie","พายเมลอนกลิ่นดอกไม้","ของหวาน","p","เมลอน!+ข้าวสาลี+ดอกไม้",70,"Garden",6,null],["fruit-infused-fish-stew","หม้อปลาอบผลไม้","สตูว์","p","ผลไม้+ปลา!",70,"Fish",3,null],["glistening-fruit-pie","พายผลไม้เปล่งประกาย","ของหวาน","p","มะเขือเทศ!!+ธัญพืช!!",70,"",0,null],["spicy-smashatouille-rice","ข้าวหน้ามะเขือยาวรสเผ็ด","เมนูซิกเนเจอร์","p","พริก+ข้าว+มะเขือยาว!",70,"Garden",6,null],["rice-cake-noodles-with-veggies-and-mushrooms","บะหมี่เค้กข้าวผักและเห็ด","เมนูจัดเลี้ยง","p","ข้าว+ข้าวสาลี+เห็ด+ผัก",80,"Gather",8,null],["di-san-xian","ผัดสามสหาย","ผัด","p","มันฝรั่ง+พริก+มะเขือยาว!",80,"Garden",0,null],["simmered-fish-and-bamboo-soup","ซุปปลาเคล้าไม้ไผ่","ซุป","p","หน่อไม้+ผัก+ปลา!",80,"Fish",6,43],["hearty-mixed-stew","สตูว์ผักรวมมิตร","ผัด","p","ข้าวโพด!+เห็ด+ผัก",70,"Till",0,null],["caterpillar-fungus-herbal-remedy","ถั่งเช่าอบหม้อดิน","สตูว์","p","ผัก+หน่อไม้+ผัก!",80,"Garden",0,null],["kabuto-rice-bun","ข้าวปั้นตัวด้วง","ของหวาน","p","ผลไม้+ข้าว!",80,"Gather",0,null],["urchin-shell-steamed-egg","ไข่ตุ๋นหอยเม่น","ผัด","p","ปู+ไข่+หอยเม่น!",70,"Catch",7,null],["rare-crab-and-spring-bamboo-broth","ซุปปูใส่หน่อไม้หายาก","ซุป","p","ปู!+หน่อไม้+หน่อไม้",80,"Gather",6,64],["carapulcra-stew","เนื้อตุ๋นซอสแดงคาร่า","สตูว์","p","เนื้อ!+ธัญพืช",90,"Till",0,null],["crystal-fish-rice","ข้าวหน้าปลาประกายคริสตัล","เมนูซิกเนเจอร์","p","ปลาน้ำจืด!+ข้าว+ผัก",90,"Fish",5,null],["bbq-meatshrooms","เห็ดย่างยัดไส้","ของทอด","p","เห็ด+อาหารทะเล!",90,"Gather",0,null],["hearty-fish-and-veggie-ramen","ราเมนปลาและผัก","เมนูซิกเนเจอร์","p","ปลา+ผัก+ข้าวสาลี!",90,"Till",5,null],["jumbo-fish-temaki","เทมากิซูชิยักษ์","เมนูซิกเนเจอร์","p","แซลมอน+ผัก+ข้าว!",90,"Till",5,41],["seafood-combo-noodle-soup","บะหมี่น้ำซีฟู้ดรวมมิตร","เมนูระดับง่าย","p","ข้าวสาลี+อาหารทะเล!",70,"Catch",3,46],["tomato-and-bamboo-shoot-borscht","ซุปบอชช์หน่อไม้มะเขือเทศ","สตูว์","p","หน่อไม้+มันฝรั่ง+มะเขือเทศ!",70,"Till",7,null],["blueberry-peach-bun","ซาลาเปาลูกท้อบลูเบอร์รี","ของหวาน","p","ผลไม้สีน้ำเงิน+ข้าวสาลี!",80,"Garden",0,null],["citrus-peach-bun","ซาลาเปาลูกท้อกลิ่นส้ม","ของหวาน","p","ผลไม้สีเหลือง+ข้าวสาลี!",80,"Garden",0,null],["pandan-peach-bun","ซาลาเปาลูกท้อหลากสี","ของหวาน","p","ผลไม้สีเขียว+ข้าวสาลี!",80,"Till",0,null],["shrimp-and-fish-tempura","เทมปุระกุ้งและปลา","ของทอด","p","กุ้ง!+ปลา+ธัญพืช",80,"Fish",5,88],["spicy-lobster-soup","ซุปกุ้งมังกรซี้ดซ้าด","สตูว์","p","ผลไม้+พริก+กุ้ง!",90,"Catch",6,74],["rainbow-fruit-rice-bowl","ข้าวหน้าผลไม้รวมสีรุ้ง","เมนูจัดเลี้ยง","p","ธัญพืช!+ผลไม้เหลือง+ผลไม้แดง+ผลไม้เขียว",110,"",8,null],["dreamy-gardens-bounty-feast","งานฉลองผักเลิศรสชวนฝัน","ผัด","p","หน่อไม้+ดอกไม้+ผัก!!",120,"Till",7,null],["dreamy-fish-trio","ปลาทะเลสามเซียนชวนฝัน","ของทอด","p","เห็ด+มะเขือเทศ+ปลาทะเล!!",130,"Fish",7,null],["seabreeze-lobster-stew","สตูว์กุ้งมังกรอบลมทะเล","สตูว์","p","กุ้งมังกร!+เห็ด+ปลาน้ำจืด+อาหารทะเล",120,"Fish",8,null],["dreamy-ruby-and-emerald-fish-feast","ปลาแด่การฉลองทูโทนชวนฝัน","สตูว์","p","ผักใบเขียว+ผักสีแดง+ปลาน้ำจืด!!",140,"Fish",8,null],["dreamy-golden-fried-rice","ข้าวผัดสีทองชวนฝัน","เมนูจัดเลี้ยง","p","เนื้อ+ไข่+ผัก+ข้าว!!",150,"Till",9,null],["dreamy-tomato-noodle-soup","บะหมี่ซุปมะเขือเทศชวนฝัน","เมนูจัดเลี้ยง","p","มะเขือเทศ!!+นม+ข้าวสาลี+กระเทียม",150,"Till",9,null],["grannys-veggie-fried-rice","ข้าวผัดผักสูตรคุณยาย","เมนูจัดเลี้ยง","p","แครอท+มะเขือเทศ+กะหล่ำปลี+ธัญพืช!!",160,"Till",8,null],["dreamy-shellfish-and-seafood-platter","ซีฟู้ดชวนฝัน","สตูว์","p","หอย!!+เห็ด+ปู+กุ้งมังกร",170,"Catch",8,null],["dreamy-coast-seafood-feast","งานฉลองกุ้งปลาริมฝั่งชวนฝัน","ผัด","p","ผัก+เห็ด+ปลา+กุ้ง!!",170,"Catch",8,null],["dreamy-fresh-catch-sushi","ซูชิปลาชวนฝัน","เมนูจัดเลี้ยง","p","ปลา!!+ข้าว+ข้าว+ผัก",180,"Fish",8,null],["sizzling-mixed-fruit-skewers","บาร์บีคิวผลไม้รวมเผ็ดร้อน","บาร์บีคิว","o","ผลไม้+ผลไม้",30,"",4,null],["wheat-cake","เค้กข้าวสาลี","ของหวาน","o","ธัญพืช+ไข่",35,"",4,null],["baked-rice-pudding","พุดดิ้งข้าวอบ","ของหวาน","o","นม+ข้าว",35,"Gather",4,null],["mushroom-fruit-and-veggie-skewers","เห็ดและผักผลไม้เสียบไม้","บาร์บีคิว","o","ผัก+เห็ด",40,"",5,6],["fish-baked-clay-pot-rice","ข้าวอบปลาหม้อดิน","เมนูระดับง่าย","o","ปลา+ธัญพืช",45,"",4,null],["fruit-crusted-baked-fish","ปลาย่างผลไม้กรุบกรอบ","บาร์บีคิว","o","ผลไม้+ปลาทะเล",45,"",4,null],["grilled-fish-and-veggies","ปลาย่างปรุงรสผัก","บาร์บีคิว","o","เนื้อ+แครอท",45,"",4,null],["homestyle-mixed-grill","ปิ้งย่างรวมมิตรโฮมเมด","บาร์บีคิว","o","ผัก/เนื้อ+ผัก/เนื้อ",45,"",0,null],["pineapple-fish-skewers","ปลาเสียบไม้กลิ่นสับปะรด","บาร์บีคิว","o","ปลา+สับปะรด",45,"",4,39],["strawberry-shortcake","สตรอว์เบอร์รีชอร์ตเค้ก","ของหวาน","o","นม+ข้าวสาลี+สตรอว์เบอร์รี",50,"",6,null],["steamed-rice-cake","ขนมข้าวเหนียวนึ่ง","ของหวาน","o","ธัญพืช+ข้าว+นม",50,"",5,26],["cream-cheese-garlic-bun","ขนมปังกระเทียมไส้นมลาวา","ของหวาน","o","กระเทียม!+ธัญพืช+นม",50,"Till",7,null],["garden-fresh-pizza","พิซซ่าหน้าผักสไตล์บ้านๆ","เมนูซิกเนเจอร์","o","เห็ด+ข้าวสาลี+ฟักทอง",60,"Till",6,null],["fried-fish-and-tomato-pizza","พิซซ่าหน้าปลาย่างมะเขือเทศ","เมนูซิกเนเจอร์","o","มะเขือเทศ+ปลา+ข้าวสาลี",60,"Fish",5,null],["cloudlet-cookies","คุกกี้ก้อนเมฆ","ของหวาน","o","ข้าวสาลี!+นม",70,"",0,null],["rare-mixed-grill","บาร์บีคิวรวมมิตรหายาก","บาร์บีคิว","o","เนื้อ/ผัก!+เนื้อ/ผัก",70,"Fish",0,null],["seafood-clay-pot-rice","ข้าวอบหม้อดินซีฟู้ด","เมนูระดับง่าย","o","อาหารทะเล!+ผัก",70,"Catch",4,null],["seaside-skewers","ปิ้งย่างเสียบไม้ลมทะเล","บาร์บีคิว","o","อาหารทะเล!+ผลไม้+เนื้อ",70,"Catch",5,62],["crimson-tassel-peach-bun","ซาลาเปาลูกท้อรวงแดง","ของหวาน","o","ข้าวสาลี!+ผลไม้สีแดง",80,"Garden",0,null],["fruit-fiesta-donut","โดนัทผลไม้รวม","ของหวาน","o","ข้าวสาลี+ผลไม้!",80,"Fish",0,null],["seared-seafood-platter","ชุดปลากุ้งหอยเผา","บาร์บีคิว","o","ปลาทะเล!+กุ้ง+หอย",80,"Fish",5,85],["campfire-grilled-fish","ปลาย่างข้างกองไฟ","บาร์บีคิว","o","ปลา!+ปลา",90,"Fish",0,null],["fruity-rice-cake-trio","เค้กข้าวผลไม้สามสี","ของหวาน","o","ข้าว!+ผลไม้แดง+ผลไม้เหลือง+ผลไม้เขียว",100,"Garden",8,null],["seasonal-veggie-bbq-party","ปาร์ตี้บาร์บีคิวผักตามฤดูกาล","บาร์บีคิว","o","มันฝรั่ง!+มะเขือเทศ!+แครอท!+ฟักทอง!",100,"Till",8,null],["tricolor-veggie-rice-bake","ข้าวอบผักสามสี","เมนูจัดเลี้ยง","o","ธัญพืช!+ผักสีแดง+ผักสีเหลือง+ผักใบเขียว",110,"Garden",8,null],["ocean-breeze-pizza","พิซซ่าหน้าซีฟู้ดแสนอร่อย","เมนูซิกเนเจอร์","o","ข้าวสาลี!+ผัก+อาหารทะเล",110,"Till",7,null],["dreamy-mixed-grill","บาร์บีคิวรวมมิตรชวนฝัน","บาร์บีคิว","o","เนื้อ/ผัก!!+เนื้อ/ผัก",110,"Till",0,null],["dreamy-grilled-shrimp-with-fruit","ชุดผลไม้กุ้งย่างแดนฝัน","บาร์บีคิว","o","กุ้ง!+กุ้ง+ผลไม้",120,"Catch",8,null],["dreamy-strawberry-shortcake","สตรอว์เบอร์รีชอร์ตเค้กชวนฝัน","ของหวาน","o","นม+นม+ข้าวสาลี+สตรอว์เบอร์รี!!",130,"Gather",9,null],["dreamy-miracle-garlic-lobster","กุ้งมังกรกระเทียมชวนฝัน","บาร์บีคิว","o","กุ้งมังกร!!+ผัก+กระเทียม+หอย",140,"Catch",7,null],["dreamy-stargazy-blueberry-pie","พายนักเดินทางชวนฝัน","ของหวาน","o","ปลา+ข้าวสาลี+หอย+บลูเบอร์รี!!",170,"Gather",9,null]],"mf":[["miracle-feast-stew","หม้อตุ๋นงานฉลองสุดอัศจรรย์"],["miracle-feast-mega-skewer","บาร์บีคิวงานฉลองสุดอัศจรรย์"],["miracle-feast-bountiful-rice","เกี่ยวข้าวงานฉลองสุดอัศจรรย์"],["miracle-feast-blazing-stir-fry","ผัดซู่ซ่างานฉลองสุดอัศจรรย์"],["miracle-feast-dessert-tower","หอคอยงานฉลองสุดอัศจรรย์"],["miracle-feast-claypot-soup","ซุปหม้อดินงานฉลองสุดอัศจรรย์"],["miracle-feast-golden-fry-bowl","ของทอดงานฉลองสุดอัศจรรย์"],["miracle-feast-barrel-punch","ถังงานฉลองสุดอัศจรรย์"]]};
+const EQ={b:'เครื่องปั่น',p:'หม้อ',o:'เตาอบ'};
+const BF={Garden:'บัพทำสวน',Gather:'บัพรวบรวม',Till:'บัพพรวนดิน',Fish:'บัพตกปลา',Catch:'บัพจับสัตว์น้ำ/แมลง'};
+const BOLT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const R=D.r.map(([s,th,ty,e,ing,en,b,lv,p])=>({s,th,ty,e,ing,en,b,lv,p}));
+const priced=R.filter(r=>r.p).sort((a,b)=>b.p-a.p),max=priced[0].p;
+const rank=new Map(priced.map((r,i)=>[r.s,i+1]));
+const ingHtml=t=>t.split('+').map(x=>{const S=x.endsWith('!!'),Rr=!S&&x.endsWith('!');const n=x.replace(/!+$/,'');return `<span class="ing${S?' S':Rr?' R':''}">${esc(n)}</span>`}).join('<span class="plus">+</span>');
+$('kpis').innerHTML=[[R.length,'สูตรทั้งหมด'],[priced.length,'เมนูที่จดราคาแล้ว'],[R.filter(r=>r.lv&&r.lv<=6).length,'สูตรถึงเลเวล 6']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+$('bars').innerHTML=priced.map(r=>`<button type="button" class="bar" data-s="${r.s}"><img src="img/${r.s}.webp" alt=""><span class="n">${esc(r.th)}</span><b>${r.p}</b><span class="t"><i style="width:${r.p/max*100}%"></i></span></button>`).join('');
+$('mf').innerHTML=D.mf.map(([s,th])=>`<div><img src="img/${s}.webp" alt="">${esc(th.replace('งานฉลองสุดอัศจรรย์',''))||esc(th)}</div>`).join('');
+const LVS=[1,2,3,4,5,6,7,8,9];
+const tier=r=>r.ing.includes('!!')?'S':r.ing.includes('!')?'R':'C';
+R.forEach(r=>r.t=tier(r));
+const G=[
+ {k:'e',h:'อุปกรณ์',o:[['b',EQ.b],['p',EQ.p],['o',EQ.o]],f:r=>r.e},
+ {k:'lv',h:'เลเวลสูตร',o:[...LVS.map(v=>[String(v),String(v)]),['0','ไม่ทราบ']],f:r=>String(r.lv),cls:'lv'},
+ {k:'b',h:'บัพ',o:[...Object.entries(BF),['','ไม่มีบัพ']],f:r=>r.b},
+ {k:'t',h:'เกรดวัตถุดิบสูงสุด',o:[['C','ธรรมดา'],['R','หายาก'],['S','ทอง']],f:r=>r.t},
+ {k:'p',h:'ราคา',o:[['y','จดราคาแล้ว'],['n','ยังไม่จด']],f:r=>r.p?'y':'n'}
+];
+const IT=[
+ ['ผลไม้','ผลไม้',[['แอปเปิล','Apple','ผลไม้แดง'],['พลัม','Plum','ผลไม้แดง'],['สตรอว์เบอร์รี','Strawberry','ผลไม้แดง'],['แก้วมังกร','Dragon fruit','ผลไม้แดง'],['มะม่วง','Mango','ผลไม้เหลือง'],['มะเฟือง','Starfruit','ผลไม้เหลือง'],['สับปะรด','Pineapple','ผลไม้เหลือง'],['เสาวรส','Passion fruit','ผลไม้เหลือง'],['อะโวคาโด','Avocado','ผลไม้เขียว'],['เมลอน','Melon','ผลไม้เขียว'],['บลูเบอร์รี','Blueberry','ผลไม้น้ำเงิน']]],
+ ['ผัก','ผัก',[['มะเขือเทศ','Tomato','ผักแดง'],['พริก','Chili pepper','ผักแดง'],['แครอท','Carrot','ผักเหลือง'],['มันฝรั่ง','Potato','ผักเหลือง'],['ข้าวโพด','Corn','ผักเหลือง'],['ฟักทอง','Pumpkin','ผักเหลือง'],['กะหล่ำปลี','Cabbage','ผักเขียว ผักใบเขียว'],['แตงกวา','Cucumber','ผักเขียว'],['มะเขือยาว','Eggplant',''],['กระเทียม','Garlic',''],['หน่อไม้','Bamboo shoot','']]],
+ ['ธัญพืช','ธัญพืช',[['ข้าว','Rice',''],['ข้าวสาลี','Wheat','']]],
+ ['อาหารทะเล','อาหารทะเล',[['กุ้ง','Shrimp',''],['กุ้งมังกร','Lobster','กุ้ง'],['ปู','Crab',''],['หอย','Shellfish/clam/oyster',''],['หอยเม่น','Sea urchin','']]],
+ ['ปลา','ปลา',[['ปลาทะเล','Sea fish',''],['ปลาน้ำจืด','Freshwater fish',''],['แซลมอน','Salmon','ปลาทะเล']]],
+ ['อื่นๆ','',[['นม','Milk',''],['ไข่','Egg',''],['เนื้อ','Meat',''],['เห็ด','Mushroom',''],['ดอกไม้','Flower','']]]
+];
+const CATS={};for(const [,base,items] of IT)for(const [n,,x] of items)CATS[n]=new Set([n,base,...x.split(' ')].filter(Boolean));
+const GN=['','ธรรมดา','หายาก','ทอง'];
+let pan={};try{pan=JSON.parse(localStorage.getItem('pp-pantry')||'{}')||{}}catch(e){}
+const slots=r=>r.ing.split('+').map(x=>{const g=x.endsWith('!!')?3:x.endsWith('!')?2:1;const n=x.replace(/!+$/,'');return {n,g,alts:n.split('/').map(a=>a.replace('สี','')),any:n==='อะไรก็ได้'}});
+R.forEach(r=>r.sl=slots(r));
+const slotOK=s=>Object.entries(pan).some(([n,g])=>g>=s.g&&CATS[n]&&(s.any||s.alts.some(a=>CATS[n].has(a))));
+const miss=r=>r.sl.filter(s=>!slotOK(s)).length;
+const hasPan=()=>Object.keys(pan).length>0;
+G.push({k:'m',h:'จากวัตถุดิบที่มี',o:[['0','ทำได้เลย'],['1','ขาดอีก 1 อย่าง']],f:r=>hasPan()?String(Math.min(miss(r),2)):'x'});
+function renderPan(){
+  try{localStorage.setItem('pp-pantry',JSON.stringify(pan))}catch(e){}
+  $('pbox').innerHTML=IT.map(([h,,items])=>`<div class="pg"><h3>${h}</h3><div class="opts">${items.map(([n])=>{const g=pan[n]||0;return `<button type="button" class="it${g?' g'+g:''}" data-n="${n}" aria-pressed="${!!g}">${n}${g>1?`<em>${GN[g]}</em>`:''}</button>`}).join('')}</div></div>`).join('');
+  const c0=R.filter(r=>hasPan()&&miss(r)===0).length,c1=R.filter(r=>hasPan()&&miss(r)===1).length;
+  $('can0').textContent=c0;$('can1').textContent=c1;$('showcan').disabled=!c0&&!c1;$('clearp').disabled=!hasPan();
+}
+const DEF=()=>({q:'',sort:'price',f:{e:[],lv:[],b:[],t:[],p:[],m:[]}});
+let st=DEF(),open=false;
+try{const s=JSON.parse(localStorage.getItem('pp-recipes2')||'null');if(s&&s.f){st={...st,...s,f:{...st.f,...s.f}}}}catch(e){}
+const pass=(r,skip)=>G.every(g=>g.k===skip||!st.f[g.k].length||(g.k==='m'&&!hasPan())||st.f[g.k].includes(g.f(r)));
+const q0=()=>st.q.trim().toLowerCase();
+const matchQ=r=>{const q=q0();return !q||(r.th+r.ing+r.ty).toLowerCase().includes(q)};
+const labelOf=(g,v)=>(g.o.find(o=>o[0]===v)||[,''])[1];
+function render(){
+  try{localStorage.setItem('pp-recipes2',JSON.stringify({...st,open}))}catch(e){}
+  for(const b of $('sort').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===st.sort);if($('q').value!==st.q)$('q').value=st.q;
+  $('sbox').classList.toggle('has',!!st.q);
+  $('fpanel').hidden=!open;$('ftog').setAttribute('aria-expanded',open);
+  const n=G.reduce((a,g)=>a+(g.k==='m'&&!hasPan()?0:st.f[g.k].length),0);$('fcount').textContent=n||'';
+  $('fpanel').innerHTML=G.filter(g=>g.k!=='m'||hasPan()).map(g=>`<div class="fg"><h3>${g.h}${st.f[g.k].length?`<button type="button" data-clear="${g.k}">ล้าง</button>`:''}</h3><div class="opts">${g.o.map(([v,l])=>{const c=R.filter(r=>matchQ(r)&&pass(r,g.k)&&g.f(r)===v).length;return `<button type="button" class="opt${g.cls?' '+g.cls:''}" data-g="${g.k}" data-v="${v}" aria-pressed="${st.f[g.k].includes(v)}">${g.k==='lv'&&v!=='0'?'Lv ':''}${esc(l)}<small>${c}</small></button>`}).join('')}</div></div>`).join('')+`<div class="fdone"><span>เจอ ${R.filter(r=>matchQ(r)&&pass(r)).length} เมนู</span><button type="button" class="btn" data-done="1">เสร็จแล้ว ย่อแผง</button></div>`;
+  $('active').innerHTML=n?G.filter(g=>g.k!=='m'||hasPan()).flatMap(g=>st.f[g.k].map(v=>`<button type="button" class="tag" data-g="${g.k}" data-v="${v}">${g.h}: ${g.k==='lv'&&v!=='0'?'Lv ':''}${esc(labelOf(g,v))}<i>✕</i></button>`)).join('')+'<button type="button" class="reset" id="reset">ล้างทั้งหมด</button>':'';
+  const L=R.filter(r=>matchQ(r)&&pass(r));
+  L.sort({price:(a,b)=>(b.p||0)-(a.p||0)||b.en-a.en,energy:(a,b)=>b.en-a.en,lv:(a,b)=>(a.lv||99)-(b.lv||99)||b.en-a.en,name:(a,b)=>a.th.localeCompare(b.th,'th')}[st.sort]);
+  $('count').textContent=`แสดง ${L.length} จาก ${R.length} เมนู`;
+  $('grid').innerHTML=L.map(r=>{const k=rank.get(r.s);return `<article class="c${k&&k<=3?' hi':''}" id="d-${r.s}">${k&&k<=3?`<span class="rank">ขายดีอันดับ ${k}</span>`:''}${r.p?`<div class="price"><b>${r.p}</b><small>Dough</small></div>`:'<div class="price no">ยังไม่<br>จดราคา</div>'}<div class="hd"><img src="img/${r.s}.webp" alt="" loading="lazy"><div><h3>${esc(r.th)}</h3><div class="meta">${EQ[r.e]} · ${esc(r.ty)}</div></div></div><div class="st"><span class="pill">${BOLT}พลังงาน +${r.en}</span>${r.lv?`<span class="pill">เลเวล ${r.lv}</span>`:''}${r.b?`<span class="pill buff">${BF[r.b]}</span>`:''}${hasPan()?(m=>m===0?'<span class="pill can">ทำได้เลย</span>':m===1?'<span class="pill need">ขาดอีก 1 อย่าง</span>':'')(miss(r)):''}</div><div class="ings">${hasPan()?r.sl.map(s=>`<span class="ing ${slotOK(s)?'ok':'miss'}${s.g===3?' S':s.g===2?' R':''}">${esc(s.n)}</span>`).join('<span class="plus">+</span>'):ingHtml(r.ing)}</div></article>`}).join('')||'<p class="empty">ไม่พบเมนูที่ตรงกับตัวกรอง</p>';
+}
+const toggle=(g,v)=>{const a=st.f[g],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);render()};
+$('fpanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.done){open=false;render();return}if(b.dataset.clear){st.f[b.dataset.clear]=[];render()}else toggle(b.dataset.g,b.dataset.v)});
+$('active').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='reset'){st.f=DEF().f;render()}else toggle(b.dataset.g,b.dataset.v)});
+$('ftog').addEventListener('click',()=>{open=!open;render()});
+let y0=0;$('ftog').addEventListener('click',()=>{y0=scrollY});addEventListener('scroll',()=>{if(open&&Math.abs(scrollY-y0)>500){open=false;render()}},{passive:true});
+$('sort').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.sort=b.dataset.v;render()}});
+$('q').addEventListener('input',e=>{st.q=e.target.value;render()});
+$('clr').addEventListener('click',()=>{st.q='';render();$('q').focus()});
+$('bars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(!b)return;st={...DEF(),sort:st.sort};render();const el=$('d-'+b.dataset.s);if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});el.animate&&el.animate([{transform:'scale(1.03)'},{transform:'none'}],{duration:500})}});
+$('pbox').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;const n=b.dataset.n,g=((pan[n]||0)+1)%4;if(g)pan[n]=g;else delete pan[n];renderPan();render()});
+$('clearp').addEventListener('click',()=>{pan={};st.f.m=[];renderPan();render()});
+$('showcan').addEventListener('click',()=>{st.f.m=['0','1'];render();$('grid').scrollIntoView({behavior:'smooth',block:'start'})});
+const CFG=window.PP_CONFIG||{};let busy=false,code='',left=null,who='';
+try{code=localStorage.getItem('pp-code')||''}catch(e){}
+const ERR={bad_code:'รหัสไม่ถูกต้อง ลองเช็คอีกที หรือขอรหัสจากเจ้าของเว็บ',limit:'วันนี้ใช้ครบโควต้าของคุณแล้ว พรุ่งนี้ (7 โมงเช้า) ใช้ได้ใหม่ ระหว่างนี้แตะเลือกวัตถุดิบเองได้',gemini_quota:'โควต้า AI ของทั้งกลุ่มเต็มชั่วคราว ลองใหม่อีกสักพัก',bad_image:'อ่านไฟล์รูปนี้ไม่ได้ ลองแคปใหม่เป็น PNG หรือ JPG',gemini_error:'AI อ่านรูปไม่สำเร็จ ลองใหม่อีกครั้ง',network:'ติดต่อเซิร์ฟเวอร์ไม่ได้ เช็คอินเทอร์เน็ตแล้วลองใหม่'};
+async function call(body){let r;try{r=await fetch(CFG.workerUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,...body})})}catch(e){throw {error:'network'}}let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw d.error?d:{error:'gemini_error'};return d}
+function aiUI(){$('codef').hidden=!!who;$('aiok').hidden=!who;$('who').innerHTML=who?`ใช้ในชื่อ ${esc(who)}${left!=null?` · วันนี้เหลือ ${left} ครั้ง`:''} · <button type="button" id="chg">เปลี่ยนรหัส</button>`:''}
+async function login(c){code=c.trim().toLowerCase();if(!code)return;$('aist').textContent='กำลังตรวจรหัส...';try{const d=await call({check:true});who=d.name;left=d.left;try{localStorage.setItem('pp-code',code)}catch(e){}$('aist').textContent=''}catch(e){who='';$('aist').textContent=ERR[e.error]||ERR.gemini_error;if(e.error==='bad_code')try{localStorage.removeItem('pp-code')}catch(_){}}aiUI()}
+function shrink(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.88).split(',')[1])};img.onerror=()=>no({error:'bad_image'});img.src=u})}
+async function scan(file){
+  if(!who||busy||!file)return;busy=true;$('pick').disabled=true;$('aist').textContent='กำลังอ่านรูป... (ประมาณ 5–20 วินาที)';
+  try{
+    const image=await shrink(file);const res=await call({image,mime:'image/jpeg'});
+    if(res.left!=null)left=res.left;
+    const got=[];for(const it of (Array.isArray(res.items)?res.items:[])){const n=String(it.name||'').trim(),g=Math.max(1,Math.min(3,parseInt(it.grade)||1));if(CATS[n]){pan[n]=Math.max(pan[n]||0,g);got.push(n+(g>1?` (${GN[g]})`:''))}}
+    const oth=(Array.isArray(res.other)?res.other:[]).map(String).slice(0,12);
+    renderPan();render();
+    $('aist').textContent=(got.length?`เพิ่มให้แล้ว ${got.length} อย่าง: ${got.join(', ')}`:'ไม่เจอวัตถุดิบที่รู้จักในรูปนี้')+(oth.length?`\nของอื่นที่เห็นแต่ไม่ได้ใช้ทำอาหาร: ${oth.join(', ')}`:'')+'\nตรวจดูอีกทีแล้วแตะแก้ได้ ถ้า AI อ่านผิด';
+  }catch(e){$('aist').textContent=ERR[e&&e.error]||ERR.gemini_error;if(e&&e.error==='bad_code'){who='';try{localStorage.removeItem('pp-code')}catch(_){}}}
+  finally{busy=false;$('pick').disabled=false;aiUI()}
+}
+$('codef').addEventListener('submit',e=>{e.preventDefault();login($('code').value)});
+$('who').addEventListener('click',e=>{if(e.target.id==='chg'){who='';code='';try{localStorage.removeItem('pp-code')}catch(_){}aiUI();$('code').focus()}});
+$('pick').addEventListener('click',()=>$('shot').click());
+$('shot').addEventListener('change',e=>{scan(e.target.files[0]);e.target.value=''});
+document.addEventListener('paste',e=>{if(!who)return;const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();scan(f)}});
+if(CFG.workerUrl){$('ai').hidden=false;aiUI();if(code)login(code)}
+renderPan();
+$('more').addEventListener('click',e=>{const a=$('bars').classList.toggle('all');e.target.textContent=a?'ย่อ':'ดูทั้ง 16 เมนู'});
+render();
+}
+</script>
+</body></html>
