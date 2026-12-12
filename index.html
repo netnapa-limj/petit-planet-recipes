@@ -389,6 +389,7 @@ function ppScan(img, refs, names, opt = {}) {
     if (sn < 20) continue;
     // use the extent of circle-colour pixels; if cut by the image edge, anchor to the visible side
     let cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+    const cut = maxx - minx < D * 0.8 || maxy - miny < D * 0.8;
     if (maxx - minx < D * 0.8) cx = minx <= 1 ? maxx - D / 2 : minx + D / 2;
     if (maxy - miny < D * 0.8) cy = miny <= 1 ? maxy - D / 2 : miny + D / 2;
     // sample the icon frame
@@ -444,7 +445,7 @@ function ppScan(img, refs, names, opt = {}) {
       const tf = v => { if (!bl2) return v; const o = v.slice(); for (let y = 1; y < 11; y++) for (let x = 1; x < 7; x++) { const k = y * 8 + x; o[k] = (v[k - 8] + v[k + 8] + v[k - 1] + v[k + 1] + 4 * v[k]) / 8 } o[96] = v[96] * 2; return o };
       let s = ''; for (const g of digits) { const gv = tf(g.v); let bd = 1e9, bl = '?'; for (const [l, vs] of Object.entries(TP)) for (const tv of vs) { let d = 0; for (let k = 0; k < tv.length; k++) d += (tv[k] - gv[k]) ** 2; if (d < bd) { bd = d; bl = l } } g.lab = bl; g.d = +bd.toFixed(2); if (bd > (bl2 ? 6 : 6)) countOK = false; s += bl } count = parseInt(s, 10) || 1 }
     else if (digits.length) countOK = false;
-    cells.push({ x: Math.round(cx), y: Math.round(cy), D: Math.round(D), ring: ring.map(Math.round), top, stars, count, countOK, digits, blobs: centers.map(c => c.map(Math.round)) });
+    cells.push({ x: Math.round(cx), y: Math.round(cy), D: Math.round(D), cut, ring: ring.map(Math.round), top, stars, count, countOK, digits, blobs: centers.map(c => c.map(Math.round)) });
   }
   cells.sort((a, b) => (Math.abs(a.y - b.y) < D0 * 0.4 ? a.x - b.x : a.y - b.y));
   return { cells, bg, D0 };
@@ -457,7 +458,7 @@ function aiUI(){$('aino').hidden=true;$('aiok').hidden=false;$('who').textConten
 function loadImg(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(u);ok(img)};img.onerror=()=>no({error:'bad_image'});img.src=u})}
 let scanUnsure=0,scanSkip=0;
 async function readBag(file){let D;try{D=await scanData()}catch(e){throw {error:'load'}}const img=await loadImg(file);const r=ppScan(img,D.refs,D.names,{scale:0.9,dsoft:45,digits:D.digits});
- const items=[];let skip=0,unsure=0;for(const c of r.cells){if(c.top[0][1]>71){skip++;continue}if(!c.countOK)unsure++;const ex=items.find(x=>x.name===c.top[0][0]&&x.stars===c.stars);if(ex)ex.count+=c.count;else items.push({name:c.top[0][0],count:c.count,stars:c.stars})}
+ const items=[];let skip=0,unsure=0;for(const c of r.cells){if(c.cut)continue;const t0=c.top[0],t1=c.top[1]||[0,999];if(t0[0][0]==='!'||!(t0[1]<=71||(t0[1]<=92&&t1[1]-t0[1]>=9))){skip++;continue}if(!c.countOK)unsure++;const ex=items.find(x=>x.name===c.top[0][0]&&x.stars===c.stars);if(ex)ex.count+=c.count;else items.push({name:c.top[0][0],count:c.count,stars:c.stars})}
  scanSkip+=skip;scanUnsure+=unsure;if(!items.length)throw {error:'none'};return {items,chefLevel:null}}
 const AI_PROMPT=`นี่คือภาพแคปหน้าจอจากเกม Petit Planet ที่แสดงวัตถุดิบในกระเป๋าหรือตู้เย็นของผู้เล่น ชื่อในภาพอาจเป็นภาษาไทยหรืออังกฤษ หรือมีแค่ไอคอน
 ระบุวัตถุดิบแต่ละชนิดที่เห็นให้เจาะจงที่สุด โดยใช้ชื่อไทยจากรายการนี้เท่านั้น (จัดกลุ่มตามประเภท):
