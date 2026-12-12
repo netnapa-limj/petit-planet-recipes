@@ -54,7 +54,7 @@ export default {
     // ใช้ Gemma 4 อย่างเดียว (ตั้ง FALLBACK_MODEL ไว้ถ้าอยากมีโมเดลสำรอง)
     const models = [env.MODEL || "gemma-4-26b-a4b-it", env.FALLBACK_MODEL].filter(Boolean);
     let r, lastStatus = 0;
-    for (const model of models) {
+    for (const model of models.flatMap(m => [m, m])) { // ลองซ้ำ 1 ครั้งถ้าโมเดลคนใช้เยอะ (503)
       const gemma = model.startsWith("gemma");
       try {
         r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
@@ -62,18 +62,19 @@ export default {
           headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: PROMPT }, { inline_data: { mime_type: mime, data: image } }] }],
-            generationConfig: gemma ? { temperature: 0 } : { responseMimeType: "application/json", temperature: 0 }
+            generationConfig: gemma ? { temperature: 0, thinkingConfig: { thinkingLevel: "minimal" } } : { responseMimeType: "application/json", temperature: 0 }
           })
         });
       } catch { r = null; }
       if (r && r.ok) break;
+      if (r && r.status !== 503 && r.status !== 500) { lastStatus = r.status; console.log("model error", model, r.status, (await r.text()).slice(0, 300)); r = null; break; }
       lastStatus = r ? r.status : 0;
       console.log("model error", model, lastStatus, r ? (await r.text()).slice(0, 300) : "network");
       r = null;
     }
-    if (!r) return json({ error: lastStatus === 429 ? "gemini_quota" : "gemini_error" }, 502);
+    if (!r) return json({ error: (lastStatus === 429 || lastStatus === 503) ? "gemini_quota" : "gemini_error" }, 502);
     const data = await r.json();
-    const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
+    const text = (data.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join("");
     let out = {};
     try { out = JSON.parse(text); } catch {
       const m = text.match(/\{[\s\S]*\}/); try { out = m ? JSON.parse(m[0]) : {}; } catch { out = {}; }
