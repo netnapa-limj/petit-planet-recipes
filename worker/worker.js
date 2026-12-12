@@ -1,10 +1,10 @@
-// Cloudflare Worker: รับรูปแคปจากหน้าเว็บ แล้วส่งให้ Gemini (สำรองด้วย Gemma) อ่านวัตถุดิบ
+// Cloudflare Worker: รับรูปแคปจากหน้าเว็บ แล้วส่งให้ Gemma 4 (ผ่าน Gemini API) อ่านวัตถุดิบ
 // ตั้งค่าใน Cloudflare (Settings > Variables and Secrets):
 //   GEMINI_API_KEY  (Secret)  key จาก Google AI Studio
 //   DAILY_LIMIT     (Text)    จำนวนรูปต่อเครื่องต่อวัน ค่าเริ่มต้น 20
 //   TOTAL_DAILY_LIMIT (Text)  จำนวนรูปรวมทั้งเว็บต่อวัน ค่าเริ่มต้น 300
-//   MODEL           (Text)    โมเดลหลัก ค่าเริ่มต้น gemini-flash-latest
-//   FALLBACK_MODEL  (Text)    โมเดลสำรองเมื่อโควต้าหมด ค่าเริ่มต้น gemma-4-26b-a4b-it
+//   MODEL           (Text)    โมเดล ค่าเริ่มต้น gemma-4-26b-a4b-it
+//   FALLBACK_MODEL  (Text)    โมเดลสำรอง (ไม่บังคับ ไม่ใส่ = ไม่มี)
 //   ALLOWED_ORIGINS (Text)    เว็บที่อนุญาต เช่น https://netnapa-limj.github.io (คั่นด้วย ,)
 // KV binding (ไม่บังคับ แต่ควรมี เพื่อนับโควต้าต่อคน): ตั้งชื่อ binding ว่า USAGE
 
@@ -51,8 +51,8 @@ export default {
     const image = String(body.image || "");
     if (!image || image.length > 6_000_000 || !/^[A-Za-z0-9+/=]+$/.test(image)) return json({ error: "bad_image" }, 400);
 
-    // ลอง Gemini Flash ก่อน ถ้าโควต้าหมดหรือล่มจะสลับไป Gemma อัตโนมัติ
-    const models = [env.MODEL || "gemini-flash-latest", env.FALLBACK_MODEL || "gemma-4-26b-a4b-it"];
+    // ใช้ Gemma 4 อย่างเดียว (ตั้ง FALLBACK_MODEL ไว้ถ้าอยากมีโมเดลสำรอง)
+    const models = [env.MODEL || "gemma-4-26b-a4b-it", env.FALLBACK_MODEL].filter(Boolean);
     let r, lastStatus = 0;
     for (const model of models) {
       const gemma = model.startsWith("gemma");
