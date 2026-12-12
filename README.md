@@ -1,7 +1,7 @@
 # สมุดสูตรอาหาร Petit Planet
 
 เว็บแฟนเมดสำหรับเพื่อนในกลุ่ม มีสูตรอาหารทุกเมนู ราคาขายที่จดจากในเกม ตัวกรอง และ "ตู้วัตถุดิบ" ที่บอกว่าทำเมนูไหนได้บ้าง
-มีปุ่มให้ AI (Gemini) อ่านรูปแคปกระเป๋าด้วย ใช้ได้เฉพาะคนที่มีรหัส
+มีปุ่มให้ AI อ่านรูปแคปกระเป๋าด้วย (Gemini Flash และสลับไป Gemma เมื่อโควต้าหมด) กดใช้ได้เลยไม่ต้องใส่รหัส จำกัดจำนวนรูปต่อเครื่องต่อวัน
 
 **เครดิต:** สูตร รูปอาหาร และชื่อเมนูภาษาไทยจาก [gameta.gg](https://gameta.gg/petit-planet/th/recipes/) · ราคาขาย: ข้อมูลจาก amoshades และผองเพื่อน · เกม Petit Planet เป็นของผู้พัฒนาเกม เว็บนี้ไม่ได้เกี่ยวข้องกับทางเกม
 
@@ -9,7 +9,7 @@
 - `index.html` หน้าเว็บทั้งหมด (ข้อมูลสูตรอยู่ในไฟล์นี้)
 - `img/` รูปอาหาร
 - `config.js` ใส่ URL ของ Worker
-- `worker/worker.js` โค้ด Cloudflare Worker ที่ถือ Gemini key และตรวจรหัส
+- `worker/worker.js` โค้ด Cloudflare Worker ที่ถือ Gemini key และนับโควต้า
 
 ## ตั้งค่า (ทำครั้งเดียว)
 
@@ -27,19 +27,18 @@
 2. กด Edit code > ลบโค้ดเดิม > วางโค้ดจาก `worker/worker.js` > Deploy
 3. Settings > Variables and Secrets > Add:
    - `GEMINI_API_KEY` (Secret) = key จากข้อ 2
-   - `CODES` (Secret) = JSON ของรหัสเพื่อน รูปแบบ `{"friend1-xxxxx":"ชื่อเพื่อน1","friend2-yyyyy":"ชื่อเพื่อน2"}`
    - `ALLOWED_ORIGINS` (Text) = `https://<username>.github.io`
-   - `DAILY_LIMIT` (Text) = `20` (ไม่ใส่ก็ได้)
-   - `MODEL` (Text) = ชื่อโมเดล (ไม่ใส่ก็ได้)
-4. (แนะนำ) นับโควต้าต่อคน: Storage & Databases > KV > Create namespace ชื่อ `pp-usage` แล้วกลับไปที่ Worker > Settings > Bindings > Add > KV namespace > Variable name `USAGE` แล้วเลือก `pp-usage`
+   - `DAILY_LIMIT` (Text) = รูปต่อเครื่องต่อวัน `20` (ไม่ใส่ก็ได้)
+   - `TOTAL_DAILY_LIMIT` (Text) = รูปรวมทั้งเว็บต่อวัน `300` (ไม่ใส่ก็ได้)
+   - `MODEL` / `FALLBACK_MODEL` (Text) = โมเดลหลัก/สำรอง (ไม่ใส่ก็ได้ ค่าเริ่มต้น gemini-flash-latest / gemma-4-26b-a4b-it)
+4. (ควรทำ เพื่อกันคนใช้โควต้าหมด) นับโควต้า: Storage & Databases > KV > Create namespace ชื่อ `pp-usage` แล้วกลับไปที่ Worker > Settings > Bindings > Add > KV namespace > Variable name `USAGE` แล้วเลือก `pp-usage`
 5. คัดลอก URL ของ Worker (เช่น `https://pp-ai.<name>.workers.dev`)
 
 ### 4. ต่อหน้าเว็บกับ Worker
 แก้ `config.js` ใส่ `workerUrl: "https://pp-ai.<name>.workers.dev"` แล้ว commit
 
-## เพิ่มหรือลบเพื่อน
-แก้ค่า `CODES` ใน Cloudflare แล้วกด Deploy ไม่ต้องแก้โค้ด **ห้ามใส่รหัสเพื่อนหรือ API key ลงใน repo นี้**
+**ห้ามใส่ API key ลงใน repo นี้** ใส่ไว้ใน Cloudflare เท่านั้น
 
 ## หมายเหตุ
-- โควต้าฟรีของ Gemini นับรวมทั้งโปรเจกต์ ทุกคนใช้ก้อนเดียวกัน ส่วนโควต้ารายคนนับตามวัน UTC (รีเซ็ต 7 โมงเช้าเวลาไทย)
+- โควต้าฟรีของ Gemini นับรวมทั้งโปรเจกต์ ทุกคนใช้ก้อนเดียวกัน ส่วนโควต้ารายเครื่องนับตาม IP และวัน UTC (รีเซ็ต 7 โมงเช้าเวลาไทย)
 - ตู้วัตถุดิบถือว่ามีของหลายชิ้น และการแบ่งสีผลไม้/ผักเป็นการประมาณ

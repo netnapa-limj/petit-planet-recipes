@@ -1,10 +1,11 @@
-// Cloudflare Worker: รับรูปแคปจากหน้าเว็บ ตรวจรหัสเพื่อน แล้วส่งให้ Gemini อ่านวัตถุดิบ
+// Cloudflare Worker: รับรูปแคปจากหน้าเว็บ แล้วส่งให้ Gemini (สำรองด้วย Gemma) อ่านวัตถุดิบ
 // ตั้งค่าใน Cloudflare (Settings > Variables and Secrets):
 //   GEMINI_API_KEY  (Secret)  key จาก Google AI Studio
-//   CODES           (Secret)  JSON รหัส -> ชื่อ เช่น {"dia-ab12":"เดีย"}
-//   DAILY_LIMIT     (Text)    จำนวนครั้งต่อคนต่อวัน ค่าเริ่มต้น 20
-//   MODEL           (Text)    ชื่อโมเดล Gemini ค่าเริ่มต้น gemini-flash-latest
-//   ALLOWED_ORIGINS (Text)    เว็บที่อนุญาต เช่น https://kataruna.github.io (คั่นด้วย ,)
+//   DAILY_LIMIT     (Text)    จำนวนรูปต่อเครื่องต่อวัน ค่าเริ่มต้น 20
+//   TOTAL_DAILY_LIMIT (Text)  จำนวนรูปรวมทั้งเว็บต่อวัน ค่าเริ่มต้น 300
+//   MODEL           (Text)    โมเดลหลัก ค่าเริ่มต้น gemini-flash-latest
+//   FALLBACK_MODEL  (Text)    โมเดลสำรองเมื่อโควต้าหมด ค่าเริ่มต้น gemma-4-26b-a4b-it
+//   ALLOWED_ORIGINS (Text)    เว็บที่อนุญาต เช่น https://netnapa-limj.github.io (คั่นด้วย ,)
 // KV binding (ไม่บังคับ แต่ควรมี เพื่อนับโควต้าต่อคน): ตั้งชื่อ binding ว่า USAGE
 
 const CATS = ["แอปเปิล","พลัม","สตรอว์เบอร์รี","แก้วมังกร","มะม่วง","มะเฟือง","สับปะรด","เสาวรส","อะโวคาโด","เมลอน","บลูเบอร์รี","ผลกระบองเพชร","มะเขือเทศ","พริก","แครอท","มันฝรั่ง","ข้าวโพด","ฟักทอง","กะหล่ำปลี","แตงกวา","มะเขือยาว","กระเทียม","หน่อไม้","ข้าว","ข้าวสาลี","กุ้ง","กุ้งมังกร","ปู","หอย","หอยเม่น","อาหารทะเลอื่นๆ","ปลาทะเล","ปลาน้ำจืด","แซลมอน","นม","ไข่","เนื้อ","เห็ด","ดอกไม้"];
@@ -34,42 +35,43 @@ export default {
     let body;
     try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
 
-    let codes = {};
-    try { codes = JSON.parse(env.CODES || "{}"); } catch { return json({ error: "server_config" }, 500); }
-    const code = String(body.code || "").trim().toLowerCase();
-    const name = codes[code];
-    if (!name) return json({ error: "bad_code" }, 401);
-
+    // ไม่ต้องใช้รหัส: จำกัดจำนวนรูปต่อเครื่อง (ตาม IP) ต่อวัน และจำกัดรวมทั้งเว็บต่อวัน
     const limit = parseInt(env.DAILY_LIMIT || "20", 10);
+    const total = parseInt(env.TOTAL_DAILY_LIMIT || "300", 10);
     const day = new Date().toISOString().slice(0, 10); // นับตามวัน UTC = รีเซ็ต 7 โมงเช้าเวลาไทย
-    const key = `${code}:${day}`;
+    const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+    const key = `ip:${ip}:${day}`, allKey = `all:${day}`;
     const used = env.USAGE ? parseInt((await env.USAGE.get(key)) || "0", 10) : 0;
+    const usedAll = env.USAGE ? parseInt((await env.USAGE.get(allKey)) || "0", 10) : 0;
     const left = env.USAGE ? Math.max(0, limit - used) : null;
-
-    if (body.check) return json({ ok: true, name, left });
     if (env.USAGE && used >= limit) return json({ error: "limit", left: 0 }, 429);
+    if (env.USAGE && usedAll >= total) return json({ error: "gemini_quota" }, 429);
 
     const mime = ["image/jpeg", "image/png", "image/webp"].includes(body.mime) ? body.mime : "image/jpeg";
     const image = String(body.image || "");
     if (!image || image.length > 6_000_000 || !/^[A-Za-z0-9+/=]+$/.test(image)) return json({ error: "bad_image" }, 400);
 
-    const model = env.MODEL || "gemini-flash-latest";
-    let r;
-    try {
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: PROMPT }, { inline_data: { mime_type: mime, data: image } }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0 }
-        })
-      });
-    } catch { return json({ error: "gemini_error" }, 502); }
-    if (!r.ok) {
-      const detail = (await r.text()).slice(0, 300);
-      console.log("gemini error", r.status, detail);
-      return json({ error: r.status === 429 ? "gemini_quota" : "gemini_error" }, 502);
+    // ลอง Gemini Flash ก่อน ถ้าโควต้าหมดหรือล่มจะสลับไป Gemma อัตโนมัติ
+    const models = [env.MODEL || "gemini-flash-latest", env.FALLBACK_MODEL || "gemma-4-26b-a4b-it"];
+    let r, lastStatus = 0;
+    for (const model of models) {
+      const gemma = model.startsWith("gemma");
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: PROMPT }, { inline_data: { mime_type: mime, data: image } }] }],
+            generationConfig: gemma ? { temperature: 0 } : { responseMimeType: "application/json", temperature: 0 }
+          })
+        });
+      } catch { r = null; }
+      if (r && r.ok) break;
+      lastStatus = r ? r.status : 0;
+      console.log("model error", model, lastStatus, r ? (await r.text()).slice(0, 300) : "network");
+      r = null;
     }
+    if (!r) return json({ error: lastStatus === 429 ? "gemini_quota" : "gemini_error" }, 502);
     const data = await r.json();
     const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
     let out = {};
@@ -83,7 +85,10 @@ export default {
     const chefLevel = lv >= 1 && lv <= 9 ? lv : null;
     const other = (Array.isArray(out.other) ? out.other : []).map(String).slice(0, 12);
 
-    if (env.USAGE) await env.USAGE.put(key, String(used + 1), { expirationTtl: 60 * 60 * 48 });
+    if (env.USAGE) {
+      await env.USAGE.put(key, String(used + 1), { expirationTtl: 60 * 60 * 48 });
+      await env.USAGE.put(allKey, String(usedAll + 1), { expirationTtl: 60 * 60 * 48 });
+    }
     return json({ items, other, chefLevel, left: left == null ? null : left - 1 });
   }
 };
