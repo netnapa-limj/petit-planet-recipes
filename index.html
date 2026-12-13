@@ -226,6 +226,7 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 /* ทัวร์แนะนำ */
 .helpbtn{position:absolute;top:14px;right:64px;z-index:5;width:42px;height:42px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
 .helpbtn:hover{border-color:var(--caramel)}
+.aim-h{gap:8px}.aim-h h3{flex:1}.helpbtn.sm{position:static;width:36px;height:36px;border:0;background:var(--bg)}.helpbtn.sm::before{width:20px;height:20px}
 .helpbtn::before{content:'';width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5'/%3E%3Ccircle cx='12' cy='18.2' r='.6' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5'/%3E%3Ccircle cx='12' cy='18.2' r='.6' fill='black'/%3E%3C/svg%3E") center/contain no-repeat}
 @media(max-width:760px){header .hero h1{padding-right:96px}}
 .gring{position:fixed;z-index:9998;border-radius:18px;box-shadow:0 0 0 3px var(--caramel),0 0 0 9999px #1a0f0899;pointer-events:auto;transition:all .25s ease}
@@ -273,7 +274,7 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 <h1>สมุดสูตรอาหาร Petit Planet</h1>
 <p>สูตรทุกเมนูจากเครื่องปั่น หม้อ และเตาอบ ดูวัตถุดิบ พลังงาน และบัพได้ในการ์ดเดียว ราคาขายเป็นช่วงตามวัตถุดิบที่ใส่ (ถูกสุด–แพงสุด)</p>
 <div class="kpis" id="kpis"></div>
-<p class="credit">สูตร รูปอาหาร และชื่อเมนูภาษาไทยจาก <a href="https://gameta.gg/petit-planet/th/recipes/">gameta.gg</a> ขอบคุณครับ · เว็บแฟนเมดสำหรับเพื่อนในกลุ่ม</p>
+<p class="credit">สูตร รูปอาหาร และชื่อเมนูภาษาไทยจาก <a href="https://gameta.gg/petit-planet/th/recipes/">gameta.gg</a> และราคาขายเมนูจาก <a href="https://miracleparade.com/tha">miracleparade.com</a> ขอบคุณทั้งสองเว็บครับ · เว็บแฟนเมดสำหรับเพื่อนในกลุ่ม</p>
 </div>
 <div class="top"><h2>ขายได้แพงสุด <small>Dough · อัปเดต 12 ธ.ค.</small></h2><div class="bars" id="bars"></div><p class="pnote">ราคาขึ้นกับวัตถุดิบที่ใส่ แสดงเป็นช่วงถูกสุด–แพงสุด เรียงตามราคาต่ำสุด</p><p class="sync" id="sync"></p><button type="button" class="morebtn" id="more"></button></div>
 </div></header>
@@ -757,43 +758,62 @@ const q=document.getElementById('q'),mq=matchMedia('(max-width:560px)'),ph=q&&q.
 const ai=document.getElementById('aiopen');if(ai)ai.setAttribute('aria-label','สแกนวัตถุดิบ');
 const c=document.getElementById('clearp'),g=document.querySelector('.glegend');if(c&&g){const m=document.createElement('button');m.type='button';m.className='mclear';m.textContent='ล้างรายการ';m.addEventListener('click',()=>c.click());g.append(m)}})();
 
-/* ===== ทัวร์แนะนำการใช้งาน: เด้งเองครั้งแรก เปิดซ้ำได้จากปุ่ม ? ===== */
+/* ===== ทัวร์แนะนำการใช้งาน: เด้งเองครั้งแรก เปิดซ้ำได้จากปุ่ม ? (หน้าหลัก และหน้าต่างสแกน) ===== */
 (()=>{const $=id=>document.getElementById(id);
 const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};
 const pick=(...ids)=>()=>{for(const s of ids){const e=/^[.#]/.test(s)?document.querySelector(s):$(s);if(vis(e))return e}return null};
-const S=[
- {t:pick('#pbox .pg','pbox'),h:'1. เลือกวัตถุดิบที่มี',p:'แตะชื่อวัตถุดิบที่มีในกระเป๋าเพื่อเลือก แตะอีกครั้งเพื่อเอาออก ถ้าวัตถุดิบนั้นมีหลายเกรด ให้แตะจุดสีในปุ่ม เทา = ธรรมดา ม่วง = หายาก ทอง = เกรดทอง'},
- {t:pick('aiopen'),h:'2. หรือสแกนจากรูปกระเป๋า',p:'แคปหน้าจอหรือถ่ายรูปหน้ากระเป๋าในเกม แล้วกดปุ่มนี้เพื่อเลือกรูป ระบบจะเลือกวัตถุดิบให้อัตโนมัติ ตรวจผลอีกครั้งก่อนใช้ เพราะรูปถ่ายอาจอ่านพลาดได้'},
- {t:pick('.lvstep','chefw'),h:'3. ตั้งเลเวลเชฟของคุณ',p:'ใส่เลเวลการทำอาหารในเกม เว็บจะนับเฉพาะเมนูที่เลเวลของคุณทำได้'},
- {t:pick('.sum .big','can0'),h:'4. ดูเมนูที่ทำได้',p:'ตัวเลขนี้คือจำนวนเมนูที่ทำได้ทันทีจากวัตถุดิบที่เลือก กด "ดูเมนู" เพื่อเลื่อนไปดูรายการ'},
- {t:pick('.bar1','sbox'),h:'5. ค้นหา เรียง และกรองเมนู',p:'พิมพ์ชื่อเมนูหรือวัตถุดิบ เรียงตามราคา พลังงาน เลเวล หรือชื่อ และกดตัวกรองเพื่อเลือกเครื่องครัว บัพ หรือเกรดวัตถุดิบ'},
- {t:pick('#grid article','grid'),h:'6. อ่านการ์ดเมนู',p:'ตัวเลขมุมขวาคือช่วงราคาขาย (ถูกสุดถึงแพงสุด) ป้ายด้านล่างคือวัตถุดิบในสูตร สีเขียว = มีแล้ว สีชมพู = ยังขาด'},
+const MAIN=[
+ {t:pick('#pbox .pg','pbox'),h:'เลือกวัตถุดิบที่มี',p:'แตะชื่อวัตถุดิบที่มีในกระเป๋าเพื่อเลือก แตะอีกครั้งเพื่อเอาออก ถ้าวัตถุดิบนั้นมีหลายเกรด ให้แตะจุดสีในปุ่ม เทา = ธรรมดา ม่วง = หายาก ทอง = เกรดทอง'},
+ {t:pick('aiopen'),h:'หรือสแกนจากรูปกระเป๋า',p:'แคปหน้าจอหรือถ่ายรูปหน้ากระเป๋าในเกม แล้วกดปุ่มนี้เพื่อเลือกรูป ระบบจะเลือกวัตถุดิบให้อัตโนมัติ'},
+ {t:pick('.lvstep','chefw'),h:'ตั้งเลเวลเชฟของคุณ',p:'ใส่เลเวลการทำอาหารในเกม เว็บจะนับเฉพาะเมนูที่เลเวลของคุณทำได้'},
+ {t:pick('.sum .big','can0'),h:'ดูเมนูที่ทำได้',p:'ตัวเลขนี้คือจำนวนเมนูที่ทำได้ทันทีจากวัตถุดิบที่เลือก กด "ดูเมนู" เพื่อเลื่อนไปดูรายการ'},
+ {t:pick('.bar1','sbox'),h:'ค้นหา เรียง และกรองเมนู',p:'พิมพ์ชื่อเมนูหรือวัตถุดิบ เรียงตามราคา พลังงาน เลเวล หรือชื่อ และกดตัวกรองเพื่อเลือกเครื่องครัว บัพ หรือเกรดวัตถุดิบ'},
+ {t:pick('#grid article','grid'),h:'อ่านการ์ดเมนู',p:'ตัวเลขมุมขวาคือช่วงราคาขาย (ถูกสุดถึงแพงสุด) ป้ายด้านล่างคือวัตถุดิบในสูตร สีเขียว = มีแล้ว สีชมพู = ยังขาด'},
  {t:pick('helpbtn'),h:'เปิดคู่มือนี้อีกครั้ง',p:'กดปุ่ม ? มุมบนขวาเมื่อไหร่ก็ได้ ขอให้สนุกกับการทำอาหารครับ'}
+];
+const SCAN=[
+ {t:pick('pick'),h:'เลือกรูปกระเป๋า',p:'แตะเพื่อเลือกรูปแคปหน้าจอหรือรูปถ่ายหน้ากระเป๋า เลือกได้หลายรูปพร้อมกัน บนคอมกด Ctrl+V วางรูปได้เลย'},
+ {t:pick('chefw2'),h:'เลเวลเชฟ',p:'ถ้าในรูปไม่เห็นเลเวลเชฟ ให้เลือกตรงนี้ เว็บจะใช้เลเวลนี้คำนวณแผนทำอาหาร'},
+ {t:pick('#aibest .stats'),h:'สรุปผล',p:'เงินที่จะได้ถ้าทำตามแผน จำนวนจานที่ทำได้ และจำนวนชนิดวัตถุดิบที่อ่านเจอ'},
+ {t:pick('#aibest .plan'),h:'แผนทำอาหาร',p:'ทำตามลำดับจากบนลงล่างจะได้เงินมากที่สุด แต่ละขั้นบอกเมนู จำนวนจาน และเงินที่ได้'},
+ {t:pick('invd'),h:'แก้รายการวัตถุดิบ',p:'กดเปิดเพื่อดูของที่อ่านได้ ติ๊กออกถ้าไม่อยากเอาไปทำอาหาร หรือกด − / + ถ้าจำนวนไม่ตรง แผนจะคำนวณใหม่ทันที'},
+ {t:pick('more2'),h:'เพิ่มรูป',p:'กระเป๋ามีหลายหน้า เพิ่มรูปหน้าอื่นได้ ระบบจะรวมวัตถุดิบให้'},
+ {t:pick('aireset'),h:'สแกนใหม่',p:'ล้างผลสแกนทั้งหมด แล้วเลือกรูปใหม่ตั้งแต่ต้น'},
+ {t:pick('airep'),h:'รายงานปัญหา',p:'ถ้าอ่านผิด กดตรงนี้เพื่อส่งรูปและรายละเอียดให้ผู้ดูแลแก้ตัวสแกน'},
+ {t:pick('aidone'),h:'เสร็จแล้ว',p:'ปิดหน้าต่างนี้ แล้วเว็บจะพาไปดูเมนูที่ทำได้จากวัตถุดิบที่สแกน'}
 ];
 const ring=document.createElement('div');ring.className='gring';
 const card=document.createElement('div');card.className='gcard';card.setAttribute('role','dialog');card.setAttribute('aria-live','polite');
-let i=0,steps=[],cur=null,raf=0;
-const place=()=>{if(!cur)return;const r=cur.getBoundingClientRect(),pad=6,ch=card.offsetHeight+28;
+let i=0,steps=[],cur=null,raf=0,key0='',active=false;
+const place=()=>{if(!cur)return;if(!cur.isConnected){end();return}const r=cur.getBoundingClientRect(),pad=6,ch=card.offsetHeight+28;
  const below=r.top+r.height/2<innerHeight/2;card.classList.toggle('top',!below);
  let top=r.top-pad,bot=r.bottom+pad;
  if(below)bot=Math.min(bot,innerHeight-ch);else top=Math.max(top,ch);
  Object.assign(ring.style,{left:r.left-pad+'px',top:top+'px',width:r.width+pad*2+'px',height:Math.max(24,bot-top)+'px'});};
-const tick=()=>{place();raf=requestAnimationFrame(tick)};
+const tick=()=>{place();if(active)raf=requestAnimationFrame(tick)};
 const show=()=>{const s=steps[i];cur=s.el;
- card.innerHTML=`<div class="gstep">${i+1} / ${steps.length}</div><h3>${s.h}</h3><p>${s.p}</p><div class="gbtns"><button type="button" class="gskip">ข้าม</button><span></span>${i?'<button type="button" class="btn ghost gprev">ย้อนกลับ</button>':''}<button type="button" class="btn gnext">${i<steps.length-1?'ถัดไป':'เริ่มใช้งาน'}</button></div>`;
+ card.innerHTML=`<div class="gstep">${i+1} / ${steps.length}</div><h3>${s.h}</h3><p>${s.p}</p><div class="gbtns"><button type="button" class="gskip">ข้าม</button><span></span>${i?'<button type="button" class="btn ghost gprev">ย้อนกลับ</button>':''}<button type="button" class="btn gnext">${i<steps.length-1?'ถัดไป':'เข้าใจแล้ว'}</button></div>`;
  const r=cur.getBoundingClientRect();const tall=r.height>innerHeight*0.35;if(tall||r.top<70||r.bottom>innerHeight-200){const far=Math.abs(r.top-innerHeight/2)>1500;cur.scrollIntoView({block:tall?'start':'center',behavior:far?'auto':'smooth'})}
  card.querySelector('.gnext').focus({preventScroll:true});};
-const end=()=>{cancelAnimationFrame(raf);ring.remove();card.remove();document.removeEventListener('keydown',key);try{localStorage.setItem('pp-guide','1')}catch(e){}};
-const key=e=>{if(e.key==='Escape')end();else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)};
+const end=()=>{active=false;cancelAnimationFrame(raf);ring.remove();card.remove();document.removeEventListener('keydown',key,true);try{localStorage.setItem(key0,'1')}catch(e){}};
+const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)};
 const go=d=>{i+=d;if(i>=steps.length)return end();if(i<0)i=0;show()};
-card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('gskip'))end();else if(b.classList.contains('gnext'))go(1);else if(b.classList.contains('gprev'))go(-1)});
-ring.addEventListener('click',end);
-const start=()=>{steps=S.map(s=>({...s,el:s.t()})).filter(s=>s.el);if(!steps.length)return;i=0;document.body.append(ring,card);document.addEventListener('keydown',key);show();cancelAnimationFrame(raf);tick()};
+card.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.classList.contains('gskip'))end();else if(b.classList.contains('gnext'))go(1);else if(b.classList.contains('gprev'))go(-1)});
+ring.addEventListener('click',e=>{e.stopPropagation();end()});
+const run=(defs,host,k)=>{if(active)end();steps=defs.map(s=>({...s,el:s.t()})).filter(s=>s.el);if(!steps.length)return;key0=k;i=0;active=true;host.append(ring,card);document.addEventListener('keydown',key,true);show();tick()};
+const startMain=()=>run(MAIN,document.body,'pp-guide');
+const startScan=()=>{const d=$('aim');if(d&&d.open)run(SCAN,d,'pp-guide-scan')};
+const seen=k=>{try{return localStorage.getItem(k)}catch(e){return '1'}};
+/* ปุ่ม ? หน้าหลัก */
 const hb=document.createElement('button');hb.type='button';hb.id='helpbtn';hb.className='helpbtn';hb.setAttribute('aria-label','วิธีใช้');hb.title='วิธีใช้';
-const tb=$('themebtn');(tb?tb.parentNode:document.body).insertBefore(hb,tb||null);hb.addEventListener('click',start);
-window.ppGuide=start;
-let seen=null;try{seen=localStorage.getItem('pp-guide')}catch(e){}
-if(!seen)setTimeout(start,700);
+const tb=$('themebtn');(tb?tb.parentNode:document.body).insertBefore(hb,tb||null);hb.addEventListener('click',startMain);
+/* ปุ่ม ? ในหน้าต่างสแกน และเด้งเองหลังสแกนเสร็จครั้งแรก */
+const d=$('aim'),x=$('aiclose');
+if(d&&x){const sb=document.createElement('button');sb.type='button';sb.className='helpbtn sm';sb.setAttribute('aria-label','วิธีใช้หน้าต่างสแกน');sb.title='วิธีใช้';x.before(sb);sb.addEventListener('click',startScan);
+ const f=$('aimf');if(f)new MutationObserver(()=>{if(d.open&&!f.hidden&&!seen('pp-guide-scan')&&!active)setTimeout(()=>{if(d.open&&!f.hidden&&!active)startScan()},500)}).observe(f,{attributes:true,attributeFilter:['hidden']});
+ d.addEventListener('close',()=>{if(active&&key0==='pp-guide-scan')end()});}
+window.ppGuide=startMain;
+if(!seen('pp-guide'))setTimeout(startMain,700);
 })();
 </script>
 
