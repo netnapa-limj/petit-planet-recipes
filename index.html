@@ -201,7 +201,7 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 #airep:hover,#repsend:hover{filter:brightness(1.08)}
 
 .lvbtn,.mclear,.lvstep{display:none}
-@media(max-width:560px){
+@media(max-width:1000px){
 [data-lay=bar] .side{flex-wrap:nowrap;padding:8px;gap:6px;justify-content:space-between}
 [data-lay=bar] .sum{flex-wrap:nowrap;gap:6px;flex:1 1 auto}
 [data-lay=bar] .sum .big{padding:4px 8px}
@@ -227,6 +227,8 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 [data-lay=bar] #aiopen::before{width:20px;height:20px}
 .mclear{display:inline;margin-inline-start:auto;border:0;background:none;color:var(--caramel);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:4px}
 }
+@media(min-width:561px) and (max-width:720px){[data-lay=bar] #showcan::after{content:'ดูเมนู' !important}[data-lay=bar] #aiopen{font-size:0 !important;width:42px !important;padding:0 !important;line-height:0 !important}}
+@media(min-width:561px) and (max-width:1000px){[data-lay=bar] .side{padding:8px 12px;gap:12px}[data-lay=bar] .sum{gap:12px}[data-lay=bar] .sum .big span::after{content:'เมนูที่ทำได้';font-size:14px}[data-lay=bar] #showcan{padding:0 16px}[data-lay=bar] #showcan::after{content:'ดูเมนูที่ทำได้'}[data-lay=bar] #aiopen{font-size:14px;width:auto;padding:0 16px;gap:6px;line-height:normal}[data-lay=bar] #clearp{display:inline-flex}.mclear{display:none !important}[data-lay=bar] .sum .acts{display:flex;gap:8px;flex-wrap:nowrap}[data-lay=bar] .sum .acts>*{white-space:nowrap}[data-lay=bar] #chefw>span{display:none}[data-lay=bar] .sum .big span{white-space:nowrap}[data-lay=bar] #aiopen{white-space:nowrap}}
 .havesw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin:0 0 12px}
 .havesw button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer}
 .havesw button.a{background:var(--caramel);color:var(--oncar);border-color:var(--caramel)}
