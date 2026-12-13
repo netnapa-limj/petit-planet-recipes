@@ -219,6 +219,9 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 /* 3) ป้ายเม็ดยา (pill): ป้ายบนการ์ด, วัตถุดิบในสูตร */
 :is(.pill,.ing){display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;min-height:var(--pill-h);padding:0 10px;border-radius:999px;border:1.5px solid transparent;font-size:13.5px;line-height:1.2}
 .pill.buff{border-color:var(--line)}
+@media(max-width:1000px){.bar1 .search{flex:1 1 220px;min-width:0}}
+@media(max-width:760px){.bar1 .sortg{order:3;flex:1 1 100%}.bar1 .sortg button{flex:1 1 0}}
+@media(max-width:560px){.bar1 .search{flex:1 1 0}.bar1 .fbtn{min-height:44px;padding:0 14px}.bar1 .sortg{min-height:44px}.bar1 .sortg button{flex:1 1 0;padding:0 8px;min-height:34px}.bar1 .sortg span{padding:0 4px 0 8px}}
 .lvbtn,.mclear,.lvstep{display:none}
 @media(max-width:1000px){
 [data-lay=bar] .side{flex-wrap:nowrap;padding:8px;gap:6px;justify-content:space-between}
@@ -226,7 +229,6 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 [data-lay=bar] .sum .big{padding:4px 8px}
 [data-lay=bar] .sum .big b{font-size:22px}
 [data-lay=bar] .sum .big span{font-size:0;white-space:nowrap}[data-lay=bar] .sum .big span::after{content:'เมนูทำได้';font-size:13px}
-.bar1 .search{flex:1 1 150px;min-width:0}.bar1 .fbtn{min-height:44px;padding:0 14px}.bar1 .sortg{order:3;flex:1 1 100%;justify-content:space-between;min-height:44px}.bar1 .sortg button{padding:0 10px;min-height:34px}.bar1 .sortg span{padding:0 4px 0 8px}
 [data-lay=bar] #chefw{position:static}[data-lay=bar] .lvstep{display:inline-flex}[data-lay=bar] .lvbtn{display:none}
 [data-lay=bar] #chefw .lvs{display:none}
 [data-lay=bar] #chefw.open .lvs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;position:absolute;left:0;right:0;bottom:calc(100% + 8px);background:var(--brown);padding:10px;border-radius:16px;box-shadow:0 8px 28px #0007}
@@ -737,7 +739,7 @@ new MutationObserver(upd).observe(lv,{subtree:true,attributes:true,attributeFilt
 b.addEventListener('click',e=>{e.stopPropagation();w.classList.toggle('open')});
 lv.addEventListener('click',()=>setTimeout(()=>w.classList.remove('open'),120));
 document.addEventListener('click',e=>{if(!w.contains(e.target))w.classList.remove('open')});
-const q=document.getElementById('q'),mq=matchMedia('(max-width:560px)'),ph=q&&q.placeholder,sp=()=>{if(q)q.placeholder=mq.matches?'ค้นหาเมนู/วัตถุดิบ':ph};sp();mq.addEventListener('change',sp);
+const q=document.getElementById('q'),mq=matchMedia('(max-width:560px)'),ph=q&&q.placeholder,sp=()=>{if(q)q.placeholder=matchMedia('(max-width:360px)').matches?'ค้นหา':mq.matches?'ค้นหาเมนู/วัตถุดิบ':ph};sp();mq.addEventListener('change',sp);
 const ai=document.getElementById('aiopen');if(ai)ai.setAttribute('aria-label','สแกนวัตถุดิบ');
 const c=document.getElementById('clearp'),g=document.querySelector('.glegend');if(c&&g){const m=document.createElement('button');m.type='button';m.className='mclear';m.textContent='ล้างรายการ';m.addEventListener('click',()=>c.click());g.append(m)}})();
 </script>
