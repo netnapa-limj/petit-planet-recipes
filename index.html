@@ -475,14 +475,22 @@ function ppScan(img, refs, names, opt = {}) {
       for (let j = 0, o = 0; j < sz; j += 4, o += 3) { const a = refs[b + j + 3] / 255; if (a < 0.6) continue; const dr = cell[o] - refs[b + j], dg = cell[o + 1] - refs[b + j + 1], db = cell[o + 2] - refs[b + j + 2]; s += a * Math.sqrt(dr * dr + dg * dg + db * db); wsum += a }
       let bgHit = 0, bgN = 0;
       for (let j = 0, o = 0; j < sz; j += 4, o += 3) { if (refs[b + j + 3] > 40) continue; const dr = cell[o] - ring[0], dg = cell[o + 1] - ring[1], db = cell[o + 2] - ring[2]; bgN++; if (dr * dr + dg * dg + db * db > 50 * 50) bgHit++ }
-      return wsum ? s / wsum + 40 * (bgN ? bgHit / bgN : 0) : 999 };
+      if (!wsum) return 999; let base = s / wsum + 40 * (bgN ? bgHit / bgN : 0);
+      if (shapeW || silW) { // shape: brightness pattern (Pearson, ignores overall light/contrast) + silhouette (icon pixels that look like the empty ring)
+        let n = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, inR = 0;
+        for (let j = 0, o = 0; j < sz; j += 4, o += 3) { if (refs[b + j + 3] < 153) continue; const X = 0.3 * cell[o] + 0.59 * cell[o + 1] + 0.11 * cell[o + 2], Y = 0.3 * refs[b + j] + 0.59 * refs[b + j + 1] + 0.11 * refs[b + j + 2]; n++; sx += X; sy += Y; sxx += X * X; syy += Y * Y; sxy += X * Y;
+          const dr = cell[o] - ring[0], dg = cell[o + 1] - ring[1], db = cell[o + 2] - ring[2]; if (dr * dr + dg * dg + db * db < 40 * 40) inR++ }
+        if (n > 8) { const vx = sxx - sx * sx / n, vy = syy - sy * sy / n, cv = sxy - sx * sy / n, corr = vx > 1 && vy > 1 ? cv / Math.sqrt(vx * vy) : 0; base += shapeW * (1 - corr) * 50 + silW * 40 * inR / n } }
+      return base };
     const unf = c => { if (CF) for (let o = 0; o < c.length; o++) { const f = CF[o % 3]; c[o] = Math.max(0, Math.min(255, (c[o] - f[1]) / f[0])) } return c };
     if (CF) ring = [0, 1, 2].map(k => Math.max(0, Math.min(255, (ring[k] - CF[k][1]) / CF[k][0])));
+    let shapeW = 0, silW = 0;
     const cell = unf(sample(cx, cy, D * SCALE, !!opt.photo));
     let best = []; for (let r = 0; r < names.length; r++) best.push([score(cell, r), r]);
     best.sort((a, b) => a[0] - b[0]);
     if (opt.photo) { // refine the closest refs over small changes of size and position
       const cands = best.slice(0, opt.refineN || 40).map(x => x[1]), vs = []; for (const k of [0.84, 0.92, 1, 1.08]) for (const ox of [-0.05, 0, 0.05]) for (const oy of [-0.05, 0, 0.05]) vs.push(unf(sample(cx + ox * D, cy + oy * D, D * SCALE * k, true)));
+      shapeW = opt.shapeW || 0; silW = opt.silW || 0;
       best = cands.map(r => { let m = 1e9; for (const v of vs) m = Math.min(m, score(v, r)); return [m, r] }); best.sort((a, b) => a[0] - b[0]) }
     const top = best.slice(0, 3).map(([d, r]) => [names[r], Math.round(d), r]);
     // stars: count pale-yellow sparkle blobs at the top-left of the circle
@@ -617,10 +625,10 @@ async function readBag(file){let D;try{D=await scanData()}catch(e){throw {error:
  const live=r.cells.filter(c=>!c.cut);let photo=false;
  if(!live.length||live.filter(c=>c.top[0][1]>60||!c.countOK).length/live.length>=0.6){
   // looks like a photo of the screen: even out the light and colour, then read it at a size where circles are ~86px
-  photo=true;const po={scale:0.9,dsoft:45,digits:D.digits,cats:D.cats,photo:true,mthr:14,erode:2,mblur:2,pthr:185};
+  photo=true;const po={scale:0.9,dsoft:45,digits:D.digits,cats:D.cats,photo:true,mthr:14,erode:2,mblur:2,pthr:185,shapeW:1,silW:1};
   let q=ppScan(img,D.refs,D.names,{...po,W:860});if(q.D0&&(q.D0<76||q.D0>98))q=ppScan(img,D.refs,D.names,{...po,W:Math.max(450,Math.min(1400,Math.round(860*86/q.D0)))});r=q;
-  const pl=r.cells.filter(c=>!c.cut);if(!pl.length||pl.filter(c=>c.top[0][1]>90).length/pl.length>=0.6)throw {error:'photo'}}
- const ok=photo?(d,m)=>d<=76||(d<=90&&m>=12)||(d<=84&&m>=3):(d,m)=>d<=71||(d<=92&&m>=9);
+  const pl=r.cells.filter(c=>!c.cut);if(!pl.length||pl.filter(c=>c.top[0][1]>115).length/pl.length>=0.6)throw {error:'photo'}}
+ const ok=photo?(d,m)=>d<=85||(d<=125&&m>=15):(d,m)=>d<=71||(d<=92&&m>=9);
  const items=[];let skip=0,unsure=0;for(const c of r.cells){if(c.cut)continue;const t0=c.top[0],t1=c.top[1]||[0,999];if(t0[0][0]==='!'||!ok(t0[1],t1[1]-t0[1])){skip++;continue}if(!c.countOK)unsure++;const ex=items.find(x=>x.name===c.top[0][0]&&x.stars===c.stars);if(ex)ex.count+=c.count;else items.push({name:c.top[0][0],count:c.count,stars:c.stars})}
  scanSkip+=skip;scanUnsure+=unsure;if(photo)scanPhoto++;if(!items.length)throw {error:'none'};return {items,chefLevel:null,photo,cells:r.cells.filter(c=>!c.cut).map(c=>[c.top[0][0],c.top[0][1],(c.top[1]||[0,0])[1],c.count,c.stars,c.x,c.y])}}
 const AI_PROMPT=`นี่คือภาพแคปหน้าจอจากเกม Petit Planet ที่แสดงวัตถุดิบในกระเป๋าหรือตู้เย็นของผู้เล่น ชื่อในภาพอาจเป็นภาษาไทยหรืออังกฤษ หรือมีแค่ไอคอน
