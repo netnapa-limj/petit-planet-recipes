@@ -641,6 +641,11 @@ function ppScan(img, refs, names, opt = {}) {
     const cut = maxx - minx < D * 0.8 || maxy - miny < D * 0.8;
     if (maxx - minx < D * 0.8) cx = minx <= 1 ? maxx - D / 2 : minx + D / 2;
     if (maxy - miny < D * 0.8) cy = miny <= 1 ? maxy - D / 2 : miny + D / 2;
+    // the bag list fades out at its top/bottom edge, so a circle there looks shorter than it is wide. Its centre is still the row where it is widest
+    { const hw = maxx - minx, vh = maxy - miny;
+      if (hw >= D * 0.9 && vh >= D * 0.6 && vh < hw - D * 0.05) { const wy = [];
+        for (let y = miny; y <= maxy; y++) { let l = -1, r = -1; for (let x = minx; x <= maxx; x++) { const p = y * W + x; if (lab[p] !== c.id) continue; const i = p * 4, dr = px[i] - ring[0], dg = px[i + 1] - ring[1], db = px[i + 2] - ring[2]; if (dr * dr + dg * dg + db * db < 28 * 28) { if (l < 0) l = x; r = x } } wy.push(l < 0 ? 0 : r - l) }
+        const mw = Math.max(...wy); let s = 0, n = 0; wy.forEach((w, k) => { if (w >= mw - 1) { s += miny + k; n++ } }); if (n) cy = s / n } }
     cells.push(proc(cx, cy, D, cut, ring));
   }
 
