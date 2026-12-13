@@ -242,6 +242,7 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 #aimf #airep{order:0;margin-inline-end:auto;min-height:0;padding:6px 2px;border:0;background:none;color:light-dark(#c2452d,#e8836a);text-decoration:underline;font-size:14px}
 #aimf #more2{order:1}#aimf #aireset{order:2}#aimf #aidone{order:3}
 @media(max-width:560px){#aimf{display:grid;grid-template-columns:1fr 1fr;gap:8px}#aimf[hidden]{display:none}#aimf #aidone{grid-column:1/-1;order:3}#aimf #airep{grid-column:1/-1;order:4;margin:0;justify-self:center}#aimf .btn{width:100%}}
+/* กล่องข้อความสถานะในหน้าต่างสแกน: ผิดพลาด / เตือน / แจ้งข้อมูล */#aist[data-kind]{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:12px;border:1px solid;line-height:1.55;margin-top:12px;white-space:pre-line}#aist[data-kind]::before{content:'';flex:0 0 18px;height:18px;margin-top:2px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}#aist[data-kind=err]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7v6M12 16.5v.5'/%3E%3C/svg%3E");background:light-dark(#fbe4de,#47231e);border-color:light-dark(#e3a596,#8c4a3d);color:light-dark(#8a2e1e,#f6c6ba)}#aist[data-kind=warn]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 2.5 20h19z'/%3E%3Cpath d='M12 10v4.5M12 17.5v.5'/%3E%3C/svg%3E");background:light-dark(#fbf1d2,#41371b);border-color:light-dark(#e2c46a,#8c7535);color:light-dark(#6b500c,#f2dc98)}#aist[data-kind=info]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 11v6M12 7.5v.5'/%3E%3C/svg%3E");background:light-dark(#f4eee3,#2f2822);border-color:light-dark(#ddd1bd,#4c4237);color:inherit}
 .lvbtn,.mclear,.lvstep{display:none}
 @media(max-width:1000px){
 [data-lay=bar] .side{flex-wrap:nowrap;padding:8px;gap:6px;justify-content:space-between}
@@ -770,6 +771,13 @@ document.addEventListener('click',e=>{if(!w.contains(e.target))w.classList.remov
 const q=document.getElementById('q'),mq=matchMedia('(max-width:560px)'),ph=q&&q.placeholder,sp=()=>{if(q)q.placeholder=matchMedia('(max-width:360px)').matches?'ค้นหา':mq.matches?'ค้นหาเมนู/วัตถุดิบ':ph};sp();mq.addEventListener('change',sp);
 const ai=document.getElementById('aiopen');if(ai)ai.setAttribute('aria-label','สแกนวัตถุดิบ');
 const c=document.getElementById('clearp'),g=document.querySelector('.glegend');if(c&&g){const m=document.createElement('button');m.type='button';m.className='mclear';m.textContent='ล้างรายการ';m.addEventListener('click',()=>c.click());g.append(m)}})();
+
+// สถานะการสแกน: จัดประเภทข้อความเป็น ผิดพลาด / เตือน / แจ้งข้อมูล และแยกบรรทัด
+(()=>{const s=document.getElementById('aist');if(!s)return;
+ const kind=()=>{const x=s.textContent.trim();if(x.includes(' · ')){s.textContent=x.split(' · ').join('\n');return}
+  let k='';if(!x||/กำลัง/.test(x))k='';else if(/อ่านไม่ออก|ไม่สำเร็จ|ไม่เจอ|อ่านไฟล์รูปนี้ไม่ได้|ผิดพลาด/.test(x))k='err';else if(/แม่น|ไม่ชัด|อาจพลาด|เช็ค/.test(x))k='warn';else k='info';
+  if(k)s.dataset.kind=k;else delete s.dataset.kind};
+ new MutationObserver(kind).observe(s,{childList:true,characterData:true,subtree:true});kind()})();
 
 /* ===== ทัวร์แนะนำการใช้งาน: เด้งเองครั้งแรก เปิดซ้ำได้จากปุ่ม ? (หน้าหลัก และหน้าต่างสแกน) ===== */
 (()=>{const $=id=>document.getElementById(id);
