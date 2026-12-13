@@ -678,6 +678,14 @@ let SCANDATA=null;
 async function scanData(){if(SCANDATA)return SCANDATA;const [b,n,d,c]=await Promise.all([fetch('scan/icons24.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),fetch('scan/icons24.json').then(r=>r.json()),fetch('scan/digits.json').then(r=>r.json()),fetch('scan/cats.json').then(r=>r.json())]);SCANDATA={refs:new Uint8Array(b),names:n,digits:d,cats:c};return SCANDATA}
 const aiReady=()=>true;
 function aiUI(){$('aino').hidden=true;$('aiok').hidden=false;$('who').textContent='อ่านรูปในเครื่องคุณ ฟรี ไม่มีโควต้า';repUI()}
+// full-screen screenshot: find the cream bag panel and cut it out, so the cells come out at the usual size
+function cropBag(img){if(img.width<img.height*1.3)return null;
+ const w=480,h=Math.round(img.height*w/img.width),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,w,h);
+ const d=g.getImageData(0,0,w,h).data,f=new Float32Array(w);
+ for(let x=0;x<w;x++){let n=0;for(let y=0;y<h;y++){const i=(y*w+x)*4;if(Math.abs(d[i]-229)<16&&Math.abs(d[i+1]-225)<16&&Math.abs(d[i+2]-203)<18)n++}f[x]=n/h}
+ let best=[0,0],s=-1,gap=0,last=0;for(let x=0;x<=w;x++){const on=x<w&&f[x]>0.15;if(on){if(s<0)s=x;last=x+1;gap=0}else if(s>=0&&++gap>8||x===w&&s>=0){if(last-s>best[1]-best[0])best=[s,last];s=-1;gap=0}}
+ const bw=best[1]-best[0];if(bw<w*0.15||bw>w*0.8)return null;
+ const k=img.width/w,x0=Math.max(0,Math.floor(best[0]*k)),x1=Math.min(img.width,Math.ceil(best[1]*k)),o=document.createElement('canvas');o.width=x1-x0;o.height=img.height;o.getContext('2d').drawImage(img,x0,0,x1-x0,img.height,0,0,x1-x0,img.height);return o}
 function loadImg(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(u);ok(img)};img.onerror=()=>no({error:'bad_image'});img.src=u})}
 let scanUnsure=0,scanSkip=0,scanPhoto=0,repLog=[];
 const REPORT_URL=(window.PP_CONFIG||{}).reportUrl||'';
@@ -692,7 +700,7 @@ async function sendReport(){const st=$('repst'),btn=$('repsend');const note=$('r
     if(res.ok&&j.ok){st.textContent='ส่งแล้ว ขอบคุณมาก!';$('repnote').value='';setTimeout(()=>{$('repf').hidden=true;st.textContent=''},1800)}
     else st.textContent=j.error==='limit'?'วันนี้ส่งรายงานครบโควต้าแล้ว ลองพรุ่งนี้นะ':j.error==='too_big'?'รูปใหญ่เกินไป ลองเอาติ๊กแนบรูปออก':'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'}
   catch(e){st.textContent='ส่งไม่สำเร็จ เช็คอินเทอร์เน็ตแล้วลองใหม่'}finally{btn.disabled=false}}
-async function readBag(file){let D;try{D=await scanData()}catch(e){throw {error:'load'}}const img=await loadImg(file);let r=ppScan(img,D.refs,D.names,{scale:0.9,dsoft:45,digits:D.digits});
+async function readBag(file){let D;try{D=await scanData()}catch(e){throw {error:'load'}}const img0=await loadImg(file),crop=cropBag(img0),img=crop||img0;let r=ppScan(img,D.refs,D.names,{scale:0.9,dsoft:45,digits:D.digits,...(crop?{W:Math.round(img.width*1080/img.height)}:{})});if(crop&&r.D0&&(r.D0<78||r.D0>96))r=ppScan(img,D.refs,D.names,{scale:0.9,dsoft:45,digits:D.digits,W:Math.max(300,Math.min(1400,Math.round(img.width*1080/img.height*87/r.D0)))});
  const live=r.cells.filter(c=>!c.cut);let photo=false;
  if(!live.length||live.filter(c=>c.top[0][1]>60||!c.countOK).length/live.length>=0.6){
   // looks like a photo of the screen: even out the light and colour, then read it at a size where circles are ~86px
