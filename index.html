@@ -237,6 +237,11 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 .gbtns{display:flex;align-items:center;gap:8px}.gbtns span{flex:1}
 .gskip{border:0;background:none;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:6px 4px}
 @media(max-width:560px){.gcard{font-size:14px;padding:14px}}
+/* ท้ายหน้าต่างสแกน: รายงานปัญหาเป็นลิงก์ซ้าย ปุ่มรองสองปุ่ม แล้วปุ่มหลัก */
+#aimf{align-items:center}
+#aimf #airep{order:0;margin-inline-end:auto;min-height:0;padding:6px 2px;border:0;background:none;color:light-dark(#c2452d,#e8836a);text-decoration:underline;font-size:14px}
+#aimf #more2{order:1}#aimf #aireset{order:2}#aimf #aidone{order:3}
+@media(max-width:560px){#aimf{display:grid;grid-template-columns:1fr 1fr;gap:8px}#aimf[hidden]{display:none}#aimf #aidone{grid-column:1/-1;order:3}#aimf #airep{grid-column:1/-1;order:4;margin:0;justify-self:center}#aimf .btn{width:100%}}
 .lvbtn,.mclear,.lvstep{display:none}
 @media(max-width:1000px){
 [data-lay=bar] .side{flex-wrap:nowrap;padding:8px;gap:6px;justify-content:space-between}
@@ -338,7 +343,7 @@ let priced,max,allP,rank;
 function ranks(){priced=R.filter(r=>r.p).sort((a,b)=>b.pmin-a.pmin);allP=[...priced,...X.filter(r=>r.p)].sort((a,b)=>b.pmin-a.pmin);max=Math.max(1,...allP.map(r=>r.p||0));rank=new Map(priced.map((r,i)=>[r.s,i+1]))}
 ranks();
 const ingHtml=t=>t.split('+').map(x=>{const S=x.endsWith('!!'),Rr=!S&&x.endsWith('!');const n=x.replace(/!+$/,'');return `<span class="ing${S?' S':Rr?' R':''}">${esc(n)}</span>`}).join('<span class="plus">+</span>');
-$('kpis').innerHTML=[[R.length,'สูตรทั้งหมด'],[allP.length,'เมนูที่มีราคา'],[R.filter(r=>r.lv&&r.lv<=6).length,'สูตรถึงเลเวล 6']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+const drawKpis=()=>{let L=0;try{L=chef||0}catch(e){}$('kpis').innerHTML=[[R.length,'สูตรทั้งหมด'],[allP.length,'เมนูที่มีราคา'],L?[R.filter(r=>r.lv&&r.lv<=L).length,`สูตรที่เลเวล ${L} ทำได้`]:[R.filter(r=>r.lv===9).length,'สูตรเลเวลสูงสุด (9)']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')};drawKpis();
 function drawBars(){$('bars').innerHTML=allP.map(r=>`<button type="button" class="bar" data-s="${r.s}"><img src="img/${r.s}.webp" alt=""><span class="n">${esc(r.th)}</span><b>${fmtP(r)}</b><span class="t"><i style="width:${r.p/max*100}%"><u style="width:${r.pmin/r.p*100}%"></u></i></span></button>`).join('');$('more').textContent=$('bars').classList.contains('all')?'ย่อ':`ดูทั้งหมด ${allP.length} เมนู`;$('xw').hidden=!X.length;$('xl').innerHTML=X.map(r=>`<div><img src="img/${r.s}.webp" alt="">${esc(r.th)} <b>${r.p!=null?fmtP(r):'–'}</b></div>`).join('')}
 drawBars();
 $('mf').innerHTML=D.mf.map(([s,th])=>`<div><img src="img/${s}.webp" alt="">${esc(th.replace('งานฉลองสุดอัศจรรย์',''))||esc(th)}</div>`).join('');
@@ -405,7 +410,7 @@ const pass=(r,skip)=>G.every(g=>g.k===skip||!st.f[g.k].length||(g.k==='m'&&!hasP
 const q0=()=>st.q.trim().toLowerCase();
 const matchQ=r=>{const q=q0();return !q||(r.th+r.ing+r.ty).toLowerCase().includes(q)};
 const labelOf=(g,v)=>(g.o.find(o=>o[0]===v)||[,''])[1];
-function render(){
+function render(){drawKpis();
   try{localStorage.setItem('pp-recipes2',JSON.stringify({...st,open}))}catch(e){}
   for(const b of $('sort').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===st.sort);if($('q').value!==st.q)$('q').value=st.q;
   $('sbox').classList.toggle('has',!!st.q);
