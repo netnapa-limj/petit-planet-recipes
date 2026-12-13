@@ -200,7 +200,7 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 #airep,#repsend{--red:light-dark(#c2452d,#e8836a);background:var(--red);border-color:var(--red);color:light-dark(#fff,#2a130d)}
 #airep:hover,#repsend:hover{filter:brightness(1.08)}
 
-.lvbtn,.mclear{display:none}
+.lvbtn,.mclear,.lvstep{display:none}
 @media(max-width:560px){
 [data-lay=bar] .side{flex-wrap:nowrap;padding:8px;gap:6px;justify-content:space-between}
 [data-lay=bar] .sum{flex-wrap:nowrap;gap:6px;flex:1 1 auto}
@@ -208,10 +208,13 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 [data-lay=bar] .sum .big b{font-size:22px}
 [data-lay=bar] .sum .big span{font-size:0;white-space:nowrap}[data-lay=bar] .sum .big span::after{content:'เมนูทำได้';font-size:13px}
 .bar1 .search{flex:1 1 150px;min-width:0}.bar1 .fbtn{min-height:44px;padding:0 14px}.bar1 .sortg{order:3;flex:1 1 100%;justify-content:space-between;min-height:44px}.bar1 .sortg button{padding:0 10px;min-height:34px}.bar1 .sortg span{padding:0 4px 0 8px}
-[data-lay=bar] #chefw{position:static}
+[data-lay=bar] #chefw{position:static}[data-lay=bar] .lvstep{display:inline-flex}[data-lay=bar] .lvbtn{display:none}
 [data-lay=bar] #chefw .lvs{display:none}
 [data-lay=bar] #chefw.open .lvs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;position:absolute;left:0;right:0;bottom:calc(100% + 8px);background:var(--brown);padding:10px;border-radius:16px;box-shadow:0 8px 28px #0007}
 [data-lay=bar] #chefw.open .lvs button{width:38px;height:38px;font-size:16px;border-radius:10px}
+.lvstep{display:inline-flex;align-items:center;border:1.5px solid currentColor;border-radius:999px;height:36px;overflow:hidden}[data-lay=bar] .sum .lvstep b{font:500 14px Mitr,sans-serif;display:inline}
+@media(max-width:360px){[data-lay=bar] .sum .lvstep b{min-width:0;padding:0;font-size:13px}[data-lay=bar] .lvstep button{flex:0 0 26px;width:26px}[data-lay=bar] .chef{flex:0 0 auto}[data-lay=bar] .sum .big span::after{content:'ทำได้'}[data-lay=bar] .sum .lvstep b{flex:0 0 auto}[data-lay=bar] .side{gap:6px}[data-lay=bar] .sum{gap:6px}}
+.lvstep button{flex:0 0 30px;border:0;background:none;color:inherit;width:30px;height:100%;font:600 18px/1 Mitr,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}.lvstep button:disabled{opacity:.35}.lvstep b{font:500 14px Mitr,sans-serif;white-space:nowrap;padding:0 2px;min-width:4.3em;text-align:center}.lvstep.need{border-color:var(--caramel);color:var(--caramel)}
 .lvbtn{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border-radius:999px;border:1.5px solid currentColor;background:none;color:inherit;font:500 14px Mitr,sans-serif;cursor:pointer;white-space:nowrap}
 .lvbtn::after{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-135deg) translate(-2px,-2px)}
 #chefw:not(.open) .lvbtn::after{transform:rotate(45deg) translate(-2px,-2px)}
@@ -220,7 +223,7 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 [data-lay=bar] #clearp{display:none}
 [data-lay=bar] #showcan{font-size:0;padding:0 12px}
 [data-lay=bar] #showcan::after{content:'ดูเมนู';font-size:14px}
-[data-lay=bar] #aiopen{font-size:0;padding:0;width:40px;justify-content:center}
+[data-lay=bar] #aiopen{font-size:0;padding:0;width:42px;min-width:42px;height:38px;min-height:38px;gap:0;justify-content:center;align-items:center;line-height:0}
 [data-lay=bar] #aiopen::before{width:20px;height:20px}
 .mclear{display:inline;margin-inline-start:auto;border:0;background:none;color:var(--caramel);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:4px}
 }
@@ -699,12 +702,22 @@ render();
 (()=>{const r=document.documentElement,b=document.getElementById('themebtn');
 const cur=()=>r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 b.addEventListener('click',()=>{const n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('pp-theme',n)}catch(e){}});})();
-(()=>{const w=document.getElementById('chefw');if(!w)return;const lv=w.querySelector('.lvs');const b=document.createElement('button');b.type='button';b.className='lvbtn';b.setAttribute('aria-label','เลือกเลเวลเชฟ');w.insertBefore(b,lv);
-const upd=()=>{const s=lv.querySelector('[aria-pressed=true]');b.textContent=s?'เลเวล '+s.dataset.v:'เลเวล?';b.classList.toggle('need',!s)};upd();
+(()=>{const w=document.getElementById('chefw');if(!w)return;const lv=w.querySelector('.lvs');
+const b=document.createElement('button');b.type='button';b.className='lvbtn';b.setAttribute('aria-label','เลือกเลเวลเชฟ');w.insertBefore(b,lv);
+const st=document.createElement('div');st.className='lvstep';st.innerHTML='<button type="button" aria-label="ลดเลเวล">−</button><b></b><button type="button" aria-label="เพิ่มเลเวล">+</button>';w.insertBefore(st,lv);
+const [mi,lb,pl]=st.children;
+const cur=()=>{const s=lv.querySelector('[aria-pressed=true]');return s?+s.dataset.v:0};
+const go=v=>{const x=lv.querySelector('[data-v="'+v+'"]');if(x)x.click()};
+mi.addEventListener('click',()=>{const v=cur();if(v>1)go(v-1)});
+pl.addEventListener('click',()=>{const v=cur();go(v?Math.min(9,v+1):6)});
+lb.addEventListener('click',e=>{e.stopPropagation();w.classList.toggle('open')});
+const upd=()=>{const v=cur(),t=v?'เลเวล '+v:'เลเวล?';b.textContent=t;b.classList.toggle('need',!v);lb.textContent=t;st.classList.toggle('need',!v);mi.disabled=v<=1;pl.disabled=v>=9};upd();
 new MutationObserver(upd).observe(lv,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
-b.addEventListener('click',e=>{e.stopPropagation();w.classList.toggle('open')});lv.addEventListener('click',()=>setTimeout(()=>w.classList.remove('open'),120));
+b.addEventListener('click',e=>{e.stopPropagation();w.classList.toggle('open')});
+lv.addEventListener('click',()=>setTimeout(()=>w.classList.remove('open'),120));
 document.addEventListener('click',e=>{if(!w.contains(e.target))w.classList.remove('open')});
-const q=document.getElementById('q'),mq=matchMedia('(max-width:560px)'),ph=q&&q.placeholder,sp=()=>{if(q)q.placeholder=mq.matches?'ค้นหาเมนู/วัตถุดิบ':ph};sp();mq.addEventListener('change',sp);const ai=document.getElementById('aiopen');if(ai)ai.setAttribute('aria-label','สแกนวัตถุดิบ');
+const q=document.getElementById('q'),mq=matchMedia('(max-width:560px)'),ph=q&&q.placeholder,sp=()=>{if(q)q.placeholder=mq.matches?'ค้นหาเมนู/วัตถุดิบ':ph};sp();mq.addEventListener('change',sp);
+const ai=document.getElementById('aiopen');if(ai)ai.setAttribute('aria-label','สแกนวัตถุดิบ');
 const c=document.getElementById('clearp'),g=document.querySelector('.glegend');if(c&&g){const m=document.createElement('button');m.type='button';m.className='mclear';m.textContent='ล้างรายการ';m.addEventListener('click',()=>c.click());g.append(m)}})();
 </script>
 
