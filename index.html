@@ -612,7 +612,7 @@ async function readBag(file){let D;try{D=await scanData()}catch(e){throw {error:
   photo=true;const po={scale:0.9,dsoft:45,digits:D.digits,cats:D.cats,photo:true,mthr:14,erode:2,mblur:2,pthr:185};
   let q=ppScan(img,D.refs,D.names,{...po,W:860});if(q.D0&&(q.D0<76||q.D0>98))q=ppScan(img,D.refs,D.names,{...po,W:Math.max(450,Math.min(1400,Math.round(860*86/q.D0)))});r=q;
   const pl=r.cells.filter(c=>!c.cut);if(!pl.length||pl.filter(c=>c.top[0][1]>90).length/pl.length>=0.6)throw {error:'photo'}}
- const ok=photo?(d,m)=>d<=76||(d<=90&&m>=12):(d,m)=>d<=71||(d<=92&&m>=9);
+ const ok=photo?(d,m)=>d<=76||(d<=90&&m>=12)||(d<=84&&m>=3):(d,m)=>d<=71||(d<=92&&m>=9);
  const items=[];let skip=0,unsure=0;for(const c of r.cells){if(c.cut)continue;const t0=c.top[0],t1=c.top[1]||[0,999];if(t0[0][0]==='!'||!ok(t0[1],t1[1]-t0[1])){skip++;continue}if(!c.countOK)unsure++;const ex=items.find(x=>x.name===c.top[0][0]&&x.stars===c.stars);if(ex)ex.count+=c.count;else items.push({name:c.top[0][0],count:c.count,stars:c.stars})}
  scanSkip+=skip;scanUnsure+=unsure;if(photo)scanPhoto++;if(!items.length)throw {error:'none'};return {items,chefLevel:null,photo,cells:r.cells.filter(c=>!c.cut).map(c=>[c.top[0][0],c.top[0][1],(c.top[1]||[0,0])[1],c.count,c.stars,c.x,c.y])}}
 const AI_PROMPT=`นี่คือภาพแคปหน้าจอจากเกม Petit Planet ที่แสดงวัตถุดิบในกระเป๋าหรือตู้เย็นของผู้เล่น ชื่อในภาพอาจเป็นภาษาไทยหรืออังกฤษ หรือมีแค่ไอคอน
