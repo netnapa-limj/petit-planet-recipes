@@ -200,6 +200,25 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 #airep,#repsend{--red:light-dark(#c2452d,#e8836a);background:var(--red);border-color:var(--red);color:light-dark(#fff,#2a130d)}
 #airep:hover,#repsend:hover{filter:brightness(1.08)}
 
+
+/* ===== ชิ้นส่วนกลาง (components) ใช้ร่วมกันทั้งหน้า แก้ที่นี่ที่เดียว ===== */
+:root{--h-sm:32px;--h-md:40px;--h-lg:48px;--pill-h:26px;--bw:2px}
+/* 1) ปุ่ม: .btn .btn.ghost .morebtn .fbtn #themebtn */
+:is(.btn,.morebtn,.fbtn,.mclear){display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:var(--h-md);height:auto;padding:0 16px;border-radius:999px;border:var(--bw) solid var(--caramel);font:400 15px/1.2 Mitr,sans-serif;white-space:nowrap;cursor:pointer;text-decoration:none}
+.btn{background:var(--caramel);color:var(--oncar)}
+.btn.ghost{background:none;color:inherit;border-color:currentColor}
+.morebtn{display:flex;margin:8px auto 0;background:var(--panel2);color:var(--ink);border-color:var(--line)}
+.fbtn{min-height:var(--h-lg);padding:0 18px;background:var(--caramel);color:var(--oncar)}
+.mclear{min-height:0;padding:4px;border:0;background:none;color:var(--caramel);text-decoration:underline;font-size:13px}
+:is(.btn,.morebtn,.fbtn)::after,:is(.btn,.morebtn,.fbtn)::before{line-height:1.2}
+/* 2) ปุ่มสลับแบบกลุ่ม (segmented): เรียงตาม, มุมมอง, ตัวเลือกแสดงผล */
+:is(.sortg,.pmode,.havesw) button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:var(--h-sm);padding:0 12px;border-radius:999px;border:1.5px solid transparent;font:400 14px/1.2 Mitr,sans-serif;white-space:nowrap;cursor:pointer}
+:is(.pmode,.havesw) button{border-color:var(--line);background:var(--panel);color:var(--ink)}
+.sortg button{background:none;color:inherit}
+:is(.sortg button[aria-pressed=true],.pmode button.a,.havesw button.a){background:var(--caramel);border-color:var(--caramel);color:var(--oncar)}
+/* 3) ป้ายเม็ดยา (pill): ป้ายบนการ์ด, วัตถุดิบในสูตร */
+:is(.pill,.ing){display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;min-height:var(--pill-h);padding:0 10px;border-radius:999px;border:1.5px solid transparent;font-size:13.5px;line-height:1.2}
+.pill.buff{border-color:var(--line)}
 .lvbtn,.mclear,.lvstep{display:none}
 @media(max-width:1000px){
 [data-lay=bar] .side{flex-wrap:nowrap;padding:8px;gap:6px;justify-content:space-between}
