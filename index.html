@@ -597,12 +597,12 @@ function ppScan(img, refs, names, opt = {}) {
     const bw = Math.max(0, bx2 - bx1), bh = Math.max(0, by2 - by1), dm = new Float32Array(bw * bh);
     for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const i = ((by1 + y) * W + bx1 + x) * 4, er = px[i] - 88, eg = px[i + 1] - 66, eb = px[i + 2] - 38, fr = px[i] - NC[0], fg = px[i + 1] - NC[1], fb = px[i + 2] - NC[2]; dm[y * bw + x] = opt.photo ? (Math.max(px[i], px[i + 1], px[i + 2]) - Math.min(px[i], px[i + 1], px[i + 2]) < 70 ? Math.max(0, Math.min(1, (pth - (px[i] + px[i + 1] + px[i + 2]) / 3) / 30)) : 0) : Math.max(0, 1 - Math.sqrt(er * er + eg * eg + eb * eb) / (opt.dsoft ?? 60)) }
     const colS = new Float32Array(bw); for (let x = 0; x < bw; x++) for (let y = 0; y < bh; y++) colS[x] += dm[y * bw + x];
-    const segs = []; let inS = -1; for (let x = 0; x <= bw; x++) { const on = x < bw && colS[x] > 0.9; if (on && inS < 0) inS = x; if (!on && inS >= 0) { segs.push([inS, x - 1]); inS = -1 } }
+    const segs = []; let inS = -1; for (let x = 0; x <= bw; x++) { const on = x < bw && colS[x] > (opt.cth ?? (D < 80 ? 0.6 : 0.9)); if (on && inS < 0) inS = x; if (!on && inS >= 0) { segs.push([inS, x - 1]); inS = -1 } }
     const glyphs = [];
     const gvec = (a, b, r0, r1) => { const GW = 8, GH = 12, gh = r1 - r0 + 1, gw = b - a + 1, v = new Array(GW * GH + 1).fill(0), cnt = new Array(GW * GH).fill(0);
       for (let y = r0; y <= r1; y++) for (let x = a; x <= b; x++) { const k = Math.min(GH - 1, Math.floor((y - r0) / gh * GH)) * GW + Math.min(GW - 1, Math.floor((x - a) / gw * GW)); v[k] += dm[y * bw + x]; cnt[k]++ }
       const o = v.map((s, k) => k < GW * GH ? (cnt[k] ? +(s / cnt[k]).toFixed(2) : 0) : 0); o[GW * GH] = +(3 * gw / gh).toFixed(2); return o };
-    if (opt.photo && opt.cc2 !== false) { // connected parts of the dark map: digits that touch icon strokes in a column stay separate
+    if ((opt.photo || opt.cc) && opt.cc2 !== false) { // connected parts of the dark map: digits that touch icon strokes in a column stay separate
       const seen = new Uint8Array(bw * bh);
       for (let s = 0; s < bw * bh; s++) { if (seen[s] || dm[s] < 0.45) continue; const q = [s]; seen[s] = 1; let x0 = bw, x1 = -1, y0 = bh, y1 = -1, n = 0;
         while (q.length) { const v = q.pop(), vx = v % bw, vy = (v / bw) | 0; n++; if (vx < x0) x0 = vx; if (vx > x1) x1 = vx; if (vy < y0) y0 = vy; if (vy > y1) y1 = vy;
@@ -622,7 +622,10 @@ function ppScan(img, refs, names, opt = {}) {
     let count = 1, countOK = true;
     if (digits.length && opt.digits) { const TP = opt.digits.dig || opt.digits, bl2 = opt.digits.tf === 'blur2';
       const tf = v => { if (!bl2) return v; const o = v.slice(); for (let y = 1; y < 11; y++) for (let x = 1; x < 7; x++) { const k = y * 8 + x; o[k] = (v[k - 8] + v[k + 8] + v[k - 1] + v[k + 1] + 4 * v[k]) / 8 } o[96] = v[96] * 2; return o };
-      let s = ''; for (const g of digits) { const gv = tf(g.v); let bd = 1e9, bl = '?'; for (const [l, vs] of Object.entries(TP)) for (const tv of vs) { let d = 0; for (let k = 0; k < tv.length; k++) d += (tv[k] - gv[k]) ** 2; if (d < bd) { bd = d; bl = l } } g.lab = bl; g.d = +bd.toFixed(2); if (bd > (bl2 ? 6 : 6)) countOK = false; s += bl }
+      let s = ''; for (const g of digits) { const gv = tf(g.v); let bd = 1e9, bl = '?'; for (const [l, vs] of Object.entries(TP)) for (const tv of vs) { let d = 0; for (let k = 0; k < tv.length; k++) d += (tv[k] - gv[k]) ** 2; if (d < bd) { bd = d; bl = l } } g.lab = bl; g.d = +bd.toFixed(2); if (bd > (opt.dth ?? (D < 80 ? 2.5 : 6))) countOK = false; s += bl }
+      if (!opt.photo && digits.length === 2 && opt.merge !== false) { const g0 = digits[0], g1 = digits[1], gap = g1.a - g0.e - 1, cw = g1.e - g0.a + 1;
+        if (gap <= (opt.mgap ?? 1) && cw <= D * (opt.mcw ?? 0.11)) { const r1 = g1.b - by1, r0 = r1 - g1.h + 1, mv = tf(gvec(g0.a, g1.e, r0, r1)); let md = 1e9, ml = '?'; for (const [l, vs] of Object.entries(TP)) { if (l === '1') continue; for (const tv of vs) { let d = 0; for (let k = 0; k < tv.length; k++) d += (tv[k] - mv[k]) ** 2; if (d < md) { md = d; ml = l } } }
+          if (md * (opt.mk ?? 1) < Math.max(g0.d, g1.d)) { s = ml; countOK = md <= (opt.dth ?? (D < 80 ? 2.5 : 6)); digits.splice(0, 2, { x1: g1.x1, b: g1.b, h: g1.h, w: cw, a: g0.a, e: g1.e, v: gvec(g0.a, g1.e, r0, r1), lab: ml, d: +md.toFixed(2), merged: 1 }) } } }
       if (opt.photo && digits.length === 2 && (digits[0].d > 17 || digits[0].w > digits[0].h * 1.1)) { s = digits[1].lab; countOK = digits[1].d <= 6; digits.shift() } count = parseInt(s, 10) || 1 }
     else if (digits.length) countOK = false;
     return { rank: opt.photo ? best.slice(0, 40) : undefined, x: Math.round(cx), y: Math.round(cy), D: Math.round(D), cut, ring: ring.map(Math.round), top, stars, count, countOK, digits, blobs: centers.map(c => c.map(Math.round)) };
