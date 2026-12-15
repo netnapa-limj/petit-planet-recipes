@@ -250,11 +250,13 @@ label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;
 @media(min-width:561px){.ic .ict{white-space:nowrap}}
 .ic.g2{background:var(--rbg);border-color:color-mix(in srgb,var(--r) 45%,transparent)}
 .ic.g3{background:var(--sbg);border-color:color-mix(in srgb,var(--s) 55%,transparent)}
-.ic input.cnt{width:3.3ch;box-sizing:content-box;padding:1px 2px;margin:0;border:1px solid transparent;border-radius:7px;background:color-mix(in srgb,var(--panel) 70%,transparent);color:inherit;font:inherit;font-size:16px;font-weight:600;line-height:1.1;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.ic input.cnt{width:3.3ch;box-sizing:content-box;padding:1px 2px;margin:0;border:1px solid transparent;border-radius:7px;background:color-mix(in srgb,var(--panel) 70%,transparent);color:inherit;font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:center;-moz-appearance:textfield;appearance:textfield}
 .ic input.cnt::-webkit-outer-spin-button,.ic input.cnt::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .ic input.cnt:focus{outline:none;border-color:var(--caramel);background:var(--panel)}
 .ic.off input.cnt{display:none}
-.plan details.cmb li{align-items:center}
+.plan details.cmb ul li{align-items:center}
+.plan details.cmb ul li b,.plan details.cmb ul li i{align-self:center}
+@media(pointer:coarse){.ic input.cnt{font-size:16px;width:3ch}}
 .plan details.cmb li .cmbi{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .cmbi em{font-style:normal;color:var(--mute);font-size:12px}
 .ci{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 3px;border-radius:99px;background:var(--plate);line-height:1.3}
