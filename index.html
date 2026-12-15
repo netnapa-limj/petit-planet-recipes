@@ -483,7 +483,7 @@ const ERR={bad_image:'อ่านไฟล์รูปนี้ไม่ได�
 // Petit Planet bag scanner: find circle cells, match icons, read stars/tier.
 // refs: Uint8Array of N*N*4 per icon (RGBA, full 100x100 frame resized to N), names: array
 function ppScan(img, refs, names, opt = {}) {
-  const N = opt.N || 24, SCALE = opt.scale || 1.0, W = opt.W || Math.max(360, Math.min(1400, img.width));
+  const N = opt.N || 24, SCALE = opt.scale || 1.0, W = opt.W || Math.max(240, Math.min(1400, img.width)); // keep small screenshots at their own size: resampling blurs the count digits
   const H = Math.round(img.height * W / img.width);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d', { willReadFrequently: true });
@@ -724,7 +724,7 @@ async function sendReport(){const st=$('repst'),btn=$('repsend');const note=$('r
   catch(e){st.textContent='ส่งไม่สำเร็จ เช็คอินเทอร์เน็ตแล้วลองใหม่'}finally{btn.disabled=false}}
 async function readBag(file){let D;try{D=await scanData()}catch(e){throw {error:'load'}}const img0=await loadImg(file),crop=cropBag(img0),img=crop||img0;let cw=crop?Math.round(img.width*1080/img.height):0,r=ppScan(img,D.refs,D.names,{scale:0.9,dsoft:45,digits:D.digits,...(crop?{W:cw}:{})});if(crop&&r.D0&&(r.D0<78||r.D0>96)){cw=Math.max(300,Math.min(1400,Math.round(cw*87/r.D0)));r=ppScan(img,D.refs,D.names,{scale:0.9,dsoft:45,digits:D.digits,W:cw})}if(crop&&cw>img.width*1.25)scanSmall++;
  const live=r.cells.filter(c=>!c.cut);let photo=false;
- if(!live.length||live.filter(c=>c.top[0][1]>60||!c.countOK).length/live.length>=0.6){
+ const dmed=live.length?live.map(c=>c.top[0][1]).sort((a,b)=>a-b)[live.length>>1]:999;if(!live.length||live.filter(c=>c.top[0][1]>60).length/live.length>=0.4||(live.filter(c=>c.top[0][1]>60||!c.countOK).length/live.length>=0.6&&dmed>=48)){
   // looks like a photo of the screen: even out the light and colour, then read it at a size where circles are ~86px
   photo=true;const po={scale:0.9,dsoft:45,digits:D.digits,cats:D.cats,photo:true,mthr:14,erode:2,mblur:2,pthr:185,shapeW:1,silW:1};
   let q=ppScan(img,D.refs,D.names,{...po,W:860});if(q.D0&&(q.D0<76||q.D0>98))q=ppScan(img,D.refs,D.names,{...po,W:Math.max(450,Math.min(1400,Math.round(860*86/q.D0)))});r=q;
